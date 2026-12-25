@@ -1,0 +1,8 @@
+# 玩家的照片和備份絕對不要上傳
+*備份*
+*.zip
+照片/
+# Unity 專案原始檔不要上傳（內含 Asset Store 素材）
+Assets/
+Library/
+*.unitypackage

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="VR 留言牆"><meta name="theme-color" content="#ffe100"><meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-512.png">
+<title>VR 實作留言牆</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@900&display=swap">
+<style>
+:root{color-scheme:light;--y:#ffe100;--k:#0c0c0e;--c:#12a5d1;--r:#d5201f;--serif:"Noto Serif TC","Noto Serif CJK TC","Songti TC",serif;--sans:"Noto Sans TC","Noto Sans CJK TC","PingFang TC",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--y);color:var(--k);font:500 17px/1.6 var(--sans);overflow:hidden;overscroll-behavior:none}
+h1,h2,p,figure{margin:0}h1,h2{font-family:var(--serif);font-weight:900;line-height:1.2}h2{font-size:clamp(26px,3.4vw,42px)}
+button{font:700 17px var(--sans);color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+[hidden]{display:none!important}
+.big{min-height:60px;padding:0 30px;background:var(--k);color:var(--y);font-size:20px}.big:disabled{opacity:.35}
+.line{min-height:48px;padding:0 18px;border:3px solid var(--k)}[aria-pressed=true]{background:var(--k);color:var(--y)}
+.scr{position:absolute;inset:0;padding:max(20px,env(safe-area-inset-top)) max(22px,2.6vw) max(20px,env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* 首頁 */
+#home{display:grid;grid-template-columns:minmax(280px,.8fr) minmax(0,1.7fr);padding:0}
+#intro{padding:clamp(24px,4vw,56px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:20px}
+#intro h1{font-size:clamp(42px,5.6vw,78px)}#intro .big{min-height:76px;font-size:24px}
+#wallBox{background:var(--k);color:#fff;overflow-y:auto;padding:22px;-webkit-overflow-scrolling:touch}
+#wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;align-items:start}
+.card{background:#fff;color:var(--k);position:relative}.card img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#ddd}
+.card div{padding:12px 14px 14px}.card p{overflow-wrap:anywhere;line-height:1.5;font-size:16px}.card b{display:block;font:900 19px/1.4 var(--serif)}.card small{font-size:13px;color:#4c4d55}
+.card .del{position:absolute;right:8px;top:8px;min-height:44px;padding:0 14px;background:var(--r);color:#fff}
+#none{height:100%;display:grid;place-content:center;justify-items:center;gap:22px;text-align:center}
+@media (max-width:760px),(orientation:portrait){#home{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}#intro{padding:26px 22px;gap:14px}}
+/* 拍照與塗鴉 */
+#pic{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:14px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#work{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:18px;min-height:0}
+#hold{position:relative;min-height:0;container-type:size;display:grid;place-items:center}
+#cv{width:min(100cqw,133.33cqh);aspect-ratio:4/3;background:#fff;touch-action:none;display:block;cursor:crosshair}
+#tools{display:flex;flex-direction:column;gap:12px;overflow-y:auto;align-content:start}
+#tools .row{display:flex;flex-wrap:wrap;gap:8px}
+.ink{width:48px;height:48px;border-radius:50%;border:4px solid var(--k)}.ink[aria-pressed=true]{box-shadow:0 0 0 4px var(--y),0 0 0 8px var(--k)}
+.stk{width:64px;height:56px;background:#fff;border:3px solid var(--k)}.stk canvas{width:100%;height:100%;display:block}
+label.big{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-weight:700}label input{position:absolute;opacity:0;width:1px;height:1px}label:focus-within{outline:3px solid var(--c);outline-offset:2px}
+@media (max-width:760px),(orientation:portrait){#work{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}#tools{flex-direction:row;flex-wrap:wrap}}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+/* 心得 */
+#say{overflow-y:auto;padding-bottom:0}#say .foot{position:sticky;bottom:0;background:var(--y);padding:10px 0 max(16px,env(safe-area-inset-bottom))}
+#form{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(20px,4vw,56px);margin:18px 0}
+#thumb{width:100%;aspect-ratio:4/3;background:#fff;display:block}
+fieldset{border:0;margin:0 0 18px;padding:0}legend,.lab{display:block;font-weight:700;margin-bottom:8px;padding:0}
+textarea,#nick{width:100%;font:500 20px/1.6 var(--sans);padding:12px 14px;border:3px solid var(--k);border-radius:0;background:#fff;color:var(--k);-webkit-appearance:none}textarea{height:96px;resize:none}#nick{height:56px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+#okRow{display:flex;gap:14px;align-items:flex-start;margin:18px 0 4px;cursor:pointer}#okRow input{position:static;opacity:1;width:32px;height:32px;flex:none;accent-color:var(--k)}#okRow small{display:block;font-size:15px;font-weight:400}
+@media (max-width:760px){#form{grid-template-columns:minmax(0,1fr)}#thumb{max-width:260px}}
+/* 完成 */
+#bye{background:var(--c);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,60px);align-items:center;overflow-y:auto}
+#keep{background:#fff;padding:clamp(12px,1.6vw,20px);justify-self:end;width:min(100%,calc((100vh - 230px)*1.28));rotate:-1.5deg;animation:drop .5s cubic-bezier(.2,1.4,.5,1)}
+#keep img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#ddd}#keep h3{font:900 clamp(22px,2.6vw,34px)/1.3 var(--serif);margin:12px 0 0;overflow-wrap:anywhere}#keep p{overflow-wrap:anywhere;line-height:1.5}
+#keep footer{display:flex;justify-content:space-between;gap:12px;margin-top:10px;padding-top:8px;border-top:6px solid var(--y);font-weight:700;font-size:15px}
+#thx{display:grid;gap:18px;justify-items:start}#thx h2{font-size:clamp(34px,4.4vw,60px)}#thx p{font-size:20px}
+@media (max-width:760px),(orientation:portrait){#bye{grid-template-columns:minmax(0,1fr);align-content:center}#keep{justify-self:center;width:min(100%,calc((100vh - 470px)*1.28));min-width:min(100%,280px)}#thx{justify-items:center;text-align:center;gap:12px}}
+@keyframes drop{from{translate:0 -60vh;rotate:9deg}}
+/* 統計 */
+#stat{background:#fff;overflow-y:auto}#stat>p{margin:6px 0 26px;max-width:46em}
+#nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,80px)}#nums h3{font:900 26px/1.3 var(--serif);margin:0 0 14px}
+.bar{margin-bottom:16px}.bar div{display:flex;justify-content:space-between;gap:10px;font-weight:700}.bar i{display:block;height:26px;background:#e4e4e6;margin-top:4px}.bar i b{display:block;height:100%;background:var(--c)}
+@media (max-width:760px){#nums{grid-template-columns:minmax(0,1fr)}}
+#ask,#pin{position:fixed;inset:0;background:#000b;display:grid;place-content:center;z-index:9;padding:20px}#pin{z-index:8}#pin>div{background:#fff;padding:26px;width:min(360px,88vw);text-align:center}#pin h2{font-size:26px}#dots{font-size:34px;letter-spacing:.3em;margin:6px 0 10px .3em}#pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#pad button{min-height:62px;font-size:22px;padding:0}#ask>div{background:#fff;padding:30px;display:grid;gap:18px;max-width:440px}#ask .foot button{flex:1}
+#net{font-size:14px;font-weight:500}
+</style>
+</head>
+<body>
+<main id="home" class="scr">
+  <div id="intro"><h1 id="ttl">玩完了？<br>留個紀錄</h1><p>自拍、畫圖或寫一句話，做成你的到站紀念卡。</p><button id="start" class="big">開始</button><p id="net" aria-live="polite"></p><div class="chips"><button id="toStat" class="line" hidden>看統計</button><button id="save2" class="line" hidden>備份</button><button id="wipeAll" class="line" hidden>全部刪除</button><button id="leave" class="line" hidden>結束管理</button></div></div>
+  <div id="wallBox"><div id="none"><h2>第一張卡等你來貼</h2></div><div id="wall"></div></div>
+</main>
+
+<section id="pic" class="scr" hidden>
+  <div class="head"><h2 id="picT">先自拍，或直接畫</h2><button class="line quit">取消</button></div>
+  <div id="work"><div id="hold"><canvas id="cv" width="1200" height="900" aria-label="畫布，可以直接在上面畫"></canvas></div>
+    <div id="tools"><label class="big" id="snapL"><input id="snap" type="file" accept="image/*" capture="user"><span id="snapT">自拍</span></label>
+      <div class="row" id="inks" aria-label="畫筆顏色"></div>
+      <div class="row"><button class="line" id="fat" aria-pressed="false">粗筆</button><button class="line" id="rub" aria-pressed="false">橡皮擦</button></div>
+      <div class="row" id="stks" aria-label="貼圖"></div>
+      <div class="row"><button class="line" id="up" aria-label="貼圖放大">放大</button><button class="line" id="dn" aria-label="貼圖縮小">縮小</button></div>
+      <div class="row"><button class="line" id="undo">復原</button><button class="line" id="wipe">清空</button></div></div></div>
+  <div class="foot"><p>不想露臉的話，把頭盔貼圖拖到臉上。</p><button id="toSay" class="big">下一步</button></div>
+</section>
+
+<section id="say" class="scr" hidden>
+  <div class="head"><h2>玩起來怎麼樣？</h2><button class="line quit">取消</button></div>
+  <div id="form"><div><img id="thumb" alt="你的紀念卡圖片"><button id="back" class="line" style="margin-top:12px">回去改圖</button>
+      <label class="lab" style="margin-top:18px" for="nick">暱稱</label><input id="nick" maxlength="10" autocomplete="off" placeholder="可以不填"></div>
+    <div><label class="lab" for="text">心得</label><textarea id="text" maxlength="120" placeholder="寫一句也可以"></textarea><div class="chips" id="quick" style="margin:8px 0 18px"></div>
+      <fieldset><legend>會暈嗎？</legend><div class="chips" id="dizzy"></div></fieldset><fieldset><legend>最喜歡哪裡？</legend><div class="chips" id="fav"></div></fieldset>
+      <label id="okRow"><input id="ok" type="checkbox"><span>可以貼上現場的留言牆<small>照片只存在這台平板。不勾的話，只有作者看得到。想刪除，跟旁邊的工作人員說一聲就好。</small></span></label></div></div>
+  <div class="foot"><span></span><button id="save" class="big">存下來</button></div>
+</section>
+
+<section id="bye" class="scr" hidden><article id="keep"><img id="byeI" alt="完成的紀念卡"><h3 id="byeN"></h3><p id="byeX"></p><footer><span>VR 實作 互動展</span><span id="byeD"></span></footer></article><div id="thx"><h2>拿手機拍下來，帶走你的紀念卡</h2><p>謝謝你來玩！</p><button id="done" class="big">拍好了，換下一位</button><p id="left"></p></div></section>
+<section id="stat" class="scr" hidden><div class="head"><h2 id="statT"></h2><button id="unstat" class="line">回留言牆</button></div><p id="statP"></p><div id="nums"></div></section>
+<div id="pin" role="dialog" aria-modal="true" aria-labelledby="pinT" hidden><div><h2 id="pinT" aria-live="polite">輸入管理密碼</h2><p id="dots" aria-hidden="true">○○○○</p><div id="pad"></div></div></div>
+<div id="ask" role="dialog" aria-modal="true" aria-labelledby="askT" hidden><div><h2 id="askT"></h2><p id="askP"></p><div class="foot"><button id="askN" class="line"></button><button id="askY" class="big"></button></div></div></div>
+
+<script>
+{
+  const $ = i => document.getElementById(i), $$ = s => [...document.querySelectorAll(s)], press = (b, v) => b.setAttribute('aria-pressed', v);
+  // ---- 貼圖 ----
+  const STK = {
+    visor(g) { g.fillStyle = '#0c0c0e'; g.fillRect(-150, -18, 300, 36); g.beginPath(); g.roundRect(-112, -62, 224, 122, 34); g.fill(); g.fillStyle = '#33353d'; g.beginPath(); g.roundRect(-94, -46, 188, 78, 22); g.fill(); g.fillStyle = '#12a5d1'; g.beginPath(); g.roundRect(-82, -36, 74, 56, 14); g.roundRect(8, -36, 74, 56, 14); g.fill(); g.fillStyle = '#ffffff99'; g.beginPath(); g.moveTo(-70, 12); g.lineTo(-46, -30); g.lineTo(-30, -30); g.lineTo(-54, 12); g.moveTo(20, 12); g.lineTo(44, -30); g.lineTo(60, -30); g.lineTo(36, 12); g.fill(); },
+    drone(g) { g.strokeStyle = '#8a99a8'; g.lineWidth = 16; g.lineCap = 'round'; g.beginPath(); g.moveTo(-96, -38); g.lineTo(-30, 0); g.moveTo(96, -38); g.lineTo(30, 0); g.stroke(); g.fillStyle = '#c5d2de'; g.beginPath(); g.ellipse(0, 4, 62, 44, 0, 0, 7); g.fill(); g.fillStyle = '#12a5d1'; g.beginPath(); g.ellipse(-96, -50, 52, 8, 0, 0, 7); g.ellipse(96, -50, 52, 8, 0, 0, 7); g.fill(); g.fillStyle = '#ff4a2b'; g.beginPath(); g.arc(0, 4, 19, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(-6, -2, 6, 0, 7); g.fill(); },
+    orb(g) { const r = g.createRadialGradient(0, 0, 12, 0, 0, 84); r.addColorStop(0, '#fff'); r.addColorStop(.32, '#fff'); r.addColorStop(.5, '#e23bf0'); r.addColorStop(1, '#e23bf000'); g.fillStyle = r; g.beginPath(); g.arc(0, 0, 84, 0, 7); g.fill(); } };
+  const stamp = (g, k) => { g.save(); g.translate(k.x, k.y); g.scale(k.s, k.s); STK[k.n](g); g.restore(); };
+  // ---- 畫布 ----
+  const cv = $('cv'), g = cv.getContext('2d'), ink = document.createElement('canvas'); ink.width = 1200; ink.height = 900; const ig = ink.getContext('2d');
+  const INK = ['#0c0c0e', '#e23bf0', '#d5201f', '#12a5d1', '#ffe100', '#ffffff']; let photo = null, ops = [], sel = null, col = INK[1], fat = false, rub = false, cur = null, grab = null;
+  const seg = s => { ig.globalCompositeOperation = s.r ? 'destination-out' : 'source-over'; ig.strokeStyle = ig.fillStyle = s.c; ig.lineWidth = s.w; ig.lineCap = ig.lineJoin = 'round'; const p = s.p; ig.beginPath(); if (p.length === 1) { ig.arc(p[0][0], p[0][1], s.w / 2, 0, 7); ig.fill(); return; } ig.moveTo(...p[0]); for (let i = 1; i < p.length - 1; i++) ig.quadraticCurveTo(p[i][0], p[i][1], (p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2); ig.lineTo(...p[p.length - 1]); ig.stroke(); };
+  const reink = () => { ig.clearRect(0, 0, 1200, 900); ops.forEach(o => o.p && seg(o)); };
+  function paint(clean) { g.fillStyle = '#fff'; g.fillRect(0, 0, 1200, 900); if (photo) g.drawImage(photo, 0, 0); g.drawImage(ink, 0, 0); ops.forEach(o => o.n && stamp(g, o)); if (sel && !clean) { g.save(); g.strokeStyle = '#0c0c0e'; g.lineWidth = 4; g.setLineDash([14, 10]); g.strokeRect(sel.x - 155 * sel.s, sel.y - 90 * sel.s, 310 * sel.s, 180 * sel.s); g.restore(); } $('toSay').textContent = photo || ops.length ? '下一步' : '不拍也不畫，直接寫'; }
+  const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * 1200 / r.width, (e.clientY - r.top) * 900 / r.height]; };
+  let pid = null;
+  cv.addEventListener('pointerdown', e => { if (pid !== null) return; e.preventDefault(); pid = e.pointerId; try { cv.setPointerCapture(pid); } catch (_) { } const [x, y] = at(e), hit = [...ops].reverse().find(o => o.n && Math.abs(x - o.x) < 150 * o.s && Math.abs(y - o.y) < 85 * o.s); if (hit) { sel = hit; grab = [x - hit.x, y - hit.y]; } else { sel = null; cur = { p: [[x, y]], c: col, w: rub ? 70 : fat ? 34 : 12, r: rub }; ops.push(cur); reink(); } paint(); });
+  cv.addEventListener('pointermove', e => { if (e.pointerId !== pid) return; const [x, y] = at(e); if (grab) { sel.x = x - grab[0]; sel.y = y - grab[1]; paint(); } else if (cur) { const l = cur.p[cur.p.length - 1]; if (Math.hypot(x - l[0], y - l[1]) > 3) { cur.p.push([x, y]); if (cur.r) reink(); else seg({ ...cur, p: cur.p.slice(-4) }); paint(); } } });
+  ['pointerup', 'pointercancel'].forEach(n => cv.addEventListener(n, e => { if (e.pointerId !== pid) return; pid = null; if (cur) reink(); cur = grab = null; paint(); }));
+  $('inks').innerHTML = INK.map((c, i) => `<button class="ink" style="background:${c}" aria-label="${['黑', '紫', '紅', '藍', '黃', '白'][i]}色" aria-pressed="${i === 1}"></button>`).join(''); const inks = $$('.ink'); inks.forEach((b, i) => { b.onclick = () => { col = INK[i]; rub = false; press($('rub'), false); inks.forEach(x => press(x, x === b)); }; });
+  $('fat').onclick = e => { fat = !fat; press(e.currentTarget, fat); }; $('rub').onclick = e => { rub = !rub; press(e.currentTarget, rub); };
+  Object.keys(STK).forEach(n => { const b = document.createElement('button'), c = document.createElement('canvas'); b.className = 'stk'; b.setAttribute('aria-label', { visor: '頭盔貼圖', drone: '無人機貼圖', orb: '光球貼圖' }[n]); c.width = 128; c.height = 112; stamp(c.getContext('2d'), { n, x: 64, y: 58, s: .4 }); b.append(c); b.onclick = () => { sel = { n, x: 600 + (Math.random() - .5) * 160, y: 400 + (Math.random() - .5) * 120, s: 1.6 }; ops.push(sel); paint(); }; $('stks').append(b); });
+  const size = k => { const s = sel || [...ops].reverse().find(o => o.n); if (s) { sel = s; s.s = Math.max(.6, Math.min(5, s.s * k)); paint(); } }; $('up').onclick = () => size(1.18); $('dn').onclick = () => size(1 / 1.18);
+  $('undo').onclick = () => { if (ops.pop()) { sel = null; reink(); paint(); } }; $('wipe').onclick = () => { ops = []; photo = sel = null; $('snapT').textContent = '自拍'; reink(); paint(); };
+  $('snap').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const u = URL.createObjectURL(f), im = new Image(); im.src = u; try { await im.decode(); const c = document.createElement('canvas'); c.width = 1200; c.height = 900; const k = Math.max(1200 / im.naturalWidth, 900 / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k; c.getContext('2d').drawImage(im, (1200 - w) / 2, (900 - h) * .35, w, h); photo = c; $('snapT').textContent = '重拍'; $('picT').textContent = '在照片上畫畫看'; } catch (_) { $('picT').textContent = '這張照片打不開，再拍一次'; } URL.revokeObjectURL(u); paint(); };
+  // ---- 流程 ----
+  const SCR = ['home', 'pic', 'say', 'bye', 'stat']; let now = 'home', shot = null, shotU = '', byeT = 0, pick = {};
+  const show = n => { now = n; SCR.forEach(s => { $(s).hidden = s !== n; }); if (document.activeElement) document.activeElement.blur(); poke(); };
+  function reset() { clearInterval(byeT); photo = sel = cur = null; ops = []; shot = null; if (shotU) URL.revokeObjectURL(shotU); shotU = ''; pick = {}; $('thumb').removeAttribute('src'); $('byeI').removeAttribute('src'); $('text').value = $('nick').value = ''; $('ok').checked = false; $$('.chips button').forEach(b => press(b, false)); $('snapT').textContent = '自拍'; $('picT').textContent = '先自拍，或直接畫'; rub = fat = false; press($('rub'), false); press($('fat'), false); reink(); paint(); $('save').disabled = false; show('home'); $('wallBox').scrollTop = 0; }
+  $('start').onclick = () => { reset(); show('pic'); }; $('back').onclick = () => show('pic'); $('done').onclick = reset;
+  $$('.quit').forEach(b => { b.onclick = () => ask('不留紀錄了嗎？', '剛才拍的和寫的都會清掉。', '繼續填', '清掉', reset); });
+  $('toSay').onclick = () => { const blank = !photo && !ops.length; sel = null; if (blank) { const k = [{ n: 'drone', x: 380, y: 330, s: 1.9 }, { n: 'visor', x: 720, y: 560, s: 2.4 }]; g.fillStyle = '#ffe100'; g.fillRect(0, 0, 1200, 900); k.forEach(o => stamp(g, o)); } else paint(true); cv.toBlob(b => { shot = b; if (shotU) URL.revokeObjectURL(shotU); shotU = URL.createObjectURL(b); $('thumb').src = shotU; if (blank) paint(); show('say'); }, 'image/jpeg', .86); };
+  const chips = (id, a) => { $(id).innerHTML = a.map(t => `<button type="button" class="line" aria-pressed="false">${t}</button>`).join(''); [...$(id).children].forEach((b, i, all) => { b.onclick = () => { const on = b.getAttribute('aria-pressed') !== 'true'; all.forEach(x => press(x, false)); press(b, on); pick[id] = on ? a[i] : ''; }; }); };
+  chips('dizzy', ['完全不會', '有一點', '很暈']); chips('fav', ['掌心砲', '自製手把', '地鐵站場景', '轉頭看四周']);
+  $('quick').innerHTML = ['好刺激', '想再玩一次', '手把超酷', '差點撞到牆'].map(t => `<button type="button" class="line">${t}</button>`).join(''); [...$('quick').children].forEach(b => { b.onclick = () => { const t = $('text'); t.value = (t.value + (t.value && !/[，。！？\s]$/.test(t.value) ? '，' : '') + b.textContent).slice(0, 120); }; });
+  $('save').onclick = async () => { if (!shot) return; $('save').disabled = true; const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7), doc = { at: Date.now(), name: $('nick').value.trim(), text: $('text').value.trim(), dizzy: pick.dizzy || '', fav: pick.fav || '', show: $('ok').checked }; await put({ id, doc, blob: shot }); $('byeI').src = shotU; $('byeN').textContent = doc.name || '神祕乘客'; $('byeX').textContent = doc.text; const d = new Date(doc.at); $('byeD').textContent = `${d.getFullYear()} / ${d.getMonth() + 1} / ${d.getDate()}`; let sec = 40; const cd = () => { $('left').textContent = `${sec} 秒後自動換下一位`; }; cd(); show('bye'); $('bye').scrollTop = 0; clearInterval(byeT); byeT = setInterval(() => { if (--sec <= 0) reset(); else cd(); }, 1000); wall(); net(); };
+  // 沒人操作就清掉，避免下一位看到上一位的照片
+  let idle = 0, last = 0; function poke() { last = Date.now(); if (idle) { idle = 0; } } ['pointerdown', 'keydown', 'input'].forEach(n => addEventListener(n, poke, true));
+  setInterval(() => { if (now !== 'pic' && now !== 'say') return; const s = (Date.now() - last) / 1000; if (s > 110) { $('ask').hidden = true; reset(); } else if (s > 85 && !idle) { idle = 1; ask('還在嗎？', '25 秒後會清掉，換下一位使用。', '清掉', '我還在', () => poke(), reset); } }, 1000);
+  let yes = null, no = null; function ask(t, p, n, y, fy, fn) { $('askT').textContent = t; $('askP').textContent = p; $('askN').textContent = n; $('askY').textContent = y; yes = fy; no = fn; $('ask').hidden = false; $('askY').focus(); } $('askY').onclick = () => { $('ask').hidden = true; yes && yes(); }; $('askN').onclick = () => { $('ask').hidden = true; no && no(); };
+
+  // ---- 儲存：全部只存在這台平板 ----
+  let mem = [], idb = null; const opened = new Promise(r => { try { const q = indexedDB.open('vr-log', 1); q.onupgradeneeded = () => q.result.createObjectStore('q', { keyPath: 'id' }); q.onsuccess = () => { idb = q.result; r(); }; q.onerror = () => r(); } catch (_) { r(); } });
+  const tx = (m, f) => new Promise((ok, bad) => { const t = idb.transaction('q', m), q = f(t.objectStore('q')); t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => bad(t.error); });
+  const put = async r => { mem = mem.filter(x => x.id !== r.id).concat(r); await opened; try { if (!idb) throw 0; await tx('readwrite', s => s.put(r)); bad = false; } catch (_) { bad = true; } }, drop = async id => { mem = mem.filter(x => x.id !== id); await opened; if (idb) try { await tx('readwrite', s => s.delete(id)); } catch (_) { } };
+  const cloud = []; let manage = false; const urls = {};
+  let bad = false; const net = () => { $('net').textContent = bad ? '這台平板存不下了，請叫工作人員先備份' : ''; };
+  function wall() {
+    const mine = mem.filter(r => !cloud.some(c => c.id === r.id)).map(r => ({ id: r.id, ...r.doc, src: urls[r.id] || (urls[r.id] = URL.createObjectURL(r.blob)), local: true })), all = mine.concat(cloud).filter(e => manage || e.show).sort((a, b) => b.at - a.at), W = $('wall'), keep = new Map([...W.children].map(n => [n.dataset.id, n]));
+    all.forEach((e, i) => { let n = keep.get(e.id); keep.delete(e.id); if (!n) { n = document.createElement('article'); n.className = 'card'; n.dataset.id = e.id; const im = document.createElement('img'), d = document.createElement('div'), b = document.createElement('b'), p = document.createElement('p'), s = document.createElement('small'), x = document.createElement('button'); im.loading = 'lazy'; im.alt = (e.name || '一位玩家') + '的紀念卡'; im.src = urls[e.id] || e.src || '/_blob/' + e.img; b.textContent = e.name || '神祕乘客'; p.textContent = e.text || ''; s.textContent = new Date(e.at).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + (e.fav ? '　最喜歡' + e.fav : '') + (e.show ? '' : '　未公開'); s.dataset.t = s.textContent; x.className = 'del'; x.textContent = '刪除'; x.onclick = () => ask('刪除這張紀錄？', '照片和心得都會刪掉，沒辦法復原。', '留著', '刪除', () => del(e.id)); d.append(b, p, s); n.append(im, d, x); } n.lastChild.hidden = !manage; { const s = n.querySelector('small'); s.textContent = s.dataset.t + (e.dizzy ? '　會暈嗎：' + e.dizzy : ''); } if (W.children[i] !== n) W.insertBefore(n, W.children[i] || null); });
+    keep.forEach(n => n.remove()); $('none').hidden = all.length > 0; $('leave').hidden = $('toStat').hidden = $('save2').hidden = $('wipeAll').hidden = !manage; if (now === 'stat') stat();
+  }
+  async function del(id) { await drop(id); wall(); net(); }
+  // 統計：全部紀錄都算，不顯示是誰
+  function stat() {
+    const all = mem.filter(r => !cloud.some(c => c.id === r.id)).map(r => r.doc).concat(cloud), N = $('nums'); $('statT').textContent = `目前 ${all.length} 張紀錄`; $('statP').textContent = `其中 ${all.filter(e => e.show).length} 張貼在留言牆。百分比只算有作答的人，沒貼上牆的也有算進來。` + (cloud.length >= 300 ? '這裡只統計最近 300 張。' : ''); N.textContent = '';
+    [['會暈嗎？', 'dizzy', ['完全不會', '有一點', '很暈']], ['最喜歡哪裡？', 'fav', ['掌心砲', '自製手把', '地鐵站場景', '轉頭看四周']]].forEach(([t, k, o]) => { const ans = all.filter(e => o.includes(e[k])).length, box = document.createElement('section'), h = document.createElement('h3'), m = document.createElement('p'); h.textContent = t; box.append(h); o.forEach(x => { const n = all.filter(e => e[k] === x).length, pc = ans ? Math.round(n / ans * 100) : 0, b = document.createElement('div'); b.className = 'bar'; b.innerHTML = `<div><span>${x}</span><span>${n} 人${ans ? `（${pc}%）` : ''}</span></div><i><b style="width:${ans ? n / ans * 100 : 0}%"></b></i>`; box.append(b); }); m.textContent = ans ? `${ans} 人作答` : '還沒有人作答'; box.append(m); N.append(box); });
+  }
+  $('toStat').onclick = () => { show('stat'); stat(); $('stat').scrollTop = 0; }; $('unstat').onclick = () => show('home');
+
+  // 備份：照片加表格，打包成一個 zip
+  const CRC = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; }), crc = b => { let c = ~0; for (const x of b) c = CRC[(c ^ x) & 255] ^ (c >>> 8); return ~c >>> 0; };
+  function zip(files) { const out = [], dir = []; let at = 0; const E = new TextEncoder(); files.forEach(([n, d]) => { const nm = E.encode(n), c = crc(d), h = new DataView(new ArrayBuffer(26)); h.setUint16(0, 20, true); h.setUint16(2, 0x800, true); h.setUint16(8, 0x21, true); h.setUint32(10, c, true); h.setUint32(14, d.length, true); h.setUint32(18, d.length, true); h.setUint16(22, nm.length, true); const H = new Uint8Array(h.buffer); out.push(new Uint8Array([80, 75, 3, 4]), H, nm, d); const e = new DataView(new ArrayBuffer(16)); e.setUint32(12, at, true); dir.push(new Uint8Array([80, 75, 1, 2, 20, 0]), H.slice(0, 26), new Uint8Array(e.buffer).slice(2), nm); at += 30 + nm.length + d.length; }); const len = dir.reduce((a, b) => a + b.length, 0), t = new DataView(new ArrayBuffer(22)); t.setUint32(0, 0x06054b50, true); t.setUint16(8, files.length, true); t.setUint16(10, files.length, true); t.setUint32(12, len, true); t.setUint32(16, at, true); return new Blob([...out, ...dir, t.buffer], { type: 'application/zip' }); }
+  const cell = v => { v = String(v); if (/^[=+\-@\t]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }; let pack = null;
+  async function backup() { const L = [...mem].sort((a, b) => a.doc.at - b.doc.at), F = [], rows = [['圖片', '時間', '暱稱', '心得', '會暈嗎', '最喜歡', '同意貼上留言牆']]; for (const [i, r] of L.entries()) { const n = String(i + 1).padStart(3, '0') + '.jpg'; F.push(['照片/' + n, new Uint8Array(await r.blob.arrayBuffer())]); const d = r.doc; rows.push([n, new Date(d.at).toLocaleString('zh-TW'), d.name, d.text, d.dizzy, d.fav, d.show ? '是' : '否']); } F.push(['紀錄.csv', new TextEncoder().encode('\ufeff' + rows.map(x => x.map(cell).join(',')).join('\r\n'))]); return new File([zip(F)], 'VR留言牆備份.zip', { type: 'application/zip' }); }
+  $('save2').onclick = async () => { if (!mem.length) return ask('還沒有紀錄', '有人留言後再來備份。', '關閉', '知道了'); const b = $('save2'); b.disabled = true; b.textContent = '打包中'; try { pack = await backup(); ask('備份檔好了', `共 ${mem.length} 張。選「儲存到檔案」就會留在平板裡。`, '取消', '儲存', async () => { try { if (navigator.canShare && navigator.canShare({ files: [pack] })) await navigator.share({ files: [pack] }); else { const a = document.createElement('a'); a.href = URL.createObjectURL(pack); a.download = pack.name; a.click(); } } catch (e) { if (e.name !== 'AbortError') ask('存不出來', '先結束引導使用模式，再試一次。', '關閉', '知道了'); } }); } catch (_) { ask('備份失敗', '請再試一次。', '關閉', '知道了'); } b.disabled = false; b.textContent = '備份'; };
+  $('wipeAll').onclick = () => ask(`刪除全部 ${mem.length} 張？`, '照片和心得都會從這台平板消失，沒辦法復原。請先備份。', '留著', '全部刪除', async () => { for (const r of [...mem]) await drop(r.id); wall(); net(); });
+
+  // 工作人員：長按標題 3 秒進入管理
+  const PIN = '4fba28513c80cb20e6a604bc348238397937f67cfd57ce73c6601dac57f131d3'; let code = '', miss = 0, until = 0;
+  const dots = () => { $('dots').textContent = '●'.repeat(code.length) + '○'.repeat(4 - code.length); }, openPin = () => { code = ''; dots(); $('pinT').textContent = '輸入管理密碼'; $('pin').hidden = false; }, shutPin = () => { code = ''; $('pin').hidden = true; };
+  $('pad').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, '取消', 0, '刪除'].map(k => `<button type="button" class="line">${k}</button>`).join('');
+  $('pad').addEventListener('click', async e => { const k = e.target.closest('button'); if (!k) return; const t = k.textContent; if (t === '取消') return shutPin(); if (t === '刪除') { code = code.slice(0, -1); return dots(); } if (Date.now() < until) { $('pinT').textContent = `錯太多次，請等 ${Math.ceil((until - Date.now()) / 1000)} 秒`; return; } if (code.length > 3) return; code += t; dots(); if (code.length < 4) return;
+    const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('vr-log:' + code)))].map(b => b.toString(16).padStart(2, '0')).join(''); if (h === PIN) { miss = 0; shutPin(); manage = true; poke(); wall(); } else { code = ''; dots(); if (++miss >= 5) { miss = 0; until = Date.now() + 60000; $('pinT').textContent = '錯太多次，請等 60 秒'; } else $('pinT').textContent = '密碼不對，再試一次'; } });
+  setInterval(() => { if ((manage || !$('pin').hidden) && Date.now() - last > 60000) { manage = false; shutPin(); if (now === 'stat') show('home'); $('ask').hidden = true; wall(); } }, 2000);
+  let hold = 0; $('ttl').addEventListener('pointerdown', () => { hold = setTimeout(openPin, 3000); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(n => $('ttl').addEventListener(n, () => clearTimeout(hold))); $('ttl').addEventListener('contextmenu', e => e.preventDefault()); $('ttl').style.cssText = '-webkit-user-select:none;user-select:none;-webkit-touch-callout:none'; $('leave').onclick = () => { manage = false; wall(); };
+  paint(); wall();
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
+  opened.then(async () => { if (idb) try { const a = await tx('readonly', s => s.getAll()); mem = a.concat(mem.filter(m => !a.some(x => x.id === m.id))); } catch (_) { } wall(); net(); });
+}
+</script>
+</body>
+</html>
