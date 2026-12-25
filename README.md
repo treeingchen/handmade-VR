@@ -6,7 +6,7 @@
 
 | 內容 | 位置 |
 | --- | --- |
-| 專案首頁 | `index.html` |
+| 網頁體驗版 | [點這裡玩](https://claude.ai/artifact/GNQqJRvScm7Qon8ZHx888D)（`index.html` 會自動轉過去） |
 | 展覽留言牆（平板用） | `guestbook/` |
 | 說明書 | `manual/`（準備中） |
 | 遊戲 APK | Releases（準備中） |
