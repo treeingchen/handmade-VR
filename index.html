@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VR 實作</title>
-<meta name="description" content="用手機、市售頭盔和自製 ESP32 藍牙手把做的 VR 地鐵站遊戲，網頁體驗版">
+<meta name="description" content="用手機、市售頭盔和自製 ESP32 藍牙手把做的 VR 地鐵站遊戲，互動網頁">
 <link rel="icon" href="img/icon.png"><link rel="apple-touch-icon" href="img/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@900&display=swap">
@@ -25,11 +25,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <body>
 
 <style>
-#stage{height:330vh;height:330svh;position:relative;background:var(--y)}
+#stage{height:640vh;height:640svh;position:relative;background:var(--k)}
 #pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--y)}
-#world{position:absolute;inset:0;background:#000 url(img/drone.webp) 50% 60%/90% auto no-repeat;visibility:hidden}
-#world.live{background:#000}
-#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:crosshair}
+#world{position:absolute;left:0;top:0;background:#000;visibility:hidden;will-change:clip-path}
+#world video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s}#world video.on{opacity:1}
+#dark{position:absolute;inset:0;background:var(--k);clip-path:circle(0);pointer-events:none}
 #home{position:absolute;inset:0;padding:clamp(20px,5vh,56px) var(--g);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:4vw;align-items:center}
 #ttl{margin:0 0 .16em;font:900 min(8.4vw,22vh)/1 var(--serif);display:flex;align-items:center;gap:.06em;white-space:nowrap}
 #ttl svg{width:1.63em;height:.8em;flex:none}
@@ -44,30 +44,17 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #home{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:18px var(--g) 22px}
 #ttl{font-size:min(18vw,13vh)}#home p{font-size:16px;line-height:1.6}#home h2{margin-top:10px;font-size:min(5vw,30px)}
 #go{align-self:flex-start;margin-top:14px;order:3;width:100%}#slot{flex:1;min-height:150px;margin-top:14px;order:2}}
-/* 遊戲介面 */
-#hud{position:absolute;inset:0;color:#fff;opacity:0;visibility:hidden;pointer-events:none;font-weight:700}
-#hud.on{opacity:1;visibility:visible;transition:opacity .4s}
-#hud button{pointer-events:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#aim{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border:2px solid #fff;border-radius:50%}
-#aim.lock{width:44px;height:44px;margin:-22px;border-color:var(--m)}
-#bars{position:absolute;left:50%;top:calc(50% + 62px);width:min(320px,62vw);transform:translateX(-50%);font-size:14px;text-align:center;line-height:1.5;text-shadow:0 1px 4px #000}
-.bar{height:9px;border:1px solid #fff;padding:1px;margin-bottom:4px}.bar i{display:block;height:100%;width:100%;background:#fff;transform-origin:0 0}
-#hp i{background:#5fe07a}
-#task{position:absolute;left:var(--g);top:22px;width:fit-content;max-width:86vw;background:#000c;padding:10px 16px}
-#task strong{display:block;font:900 clamp(21px,2.2vw,30px)/1.3 var(--serif)}
-#goal{margin-top:4px;font-size:16px;color:var(--y)}
-#stick{position:absolute;left:var(--g);bottom:26px;width:124px;height:124px;border-radius:50%;background:#1d1d21;border:3px solid #55565e!important;pointer-events:auto;touch-action:none}
-#stick i,#demoStick i{position:absolute;left:50%;top:50%;width:52%;height:52%;margin:-26%;border-radius:50%;background:radial-gradient(circle at 38% 32%,#5a5b63,#141416 62%);box-shadow:0 6px 10px #000a}
-#fire{position:absolute;right:var(--g);bottom:26px;width:112px;height:112px;border-radius:50%;background:radial-gradient(circle at 40% 32%,#55565e,#141416 65%);border:3px solid #55565e!important;touch-action:none!important;font-size:16px;line-height:1.3}
-#fire::after{content:"";position:absolute;inset:-10px;border-radius:50%;background:conic-gradient(var(--m) calc(var(--q,0)*360deg),#0000 0);-webkit-mask:radial-gradient(closest-side,#0000 88%,#000 90%);mask:radial-gradient(closest-side,#0000 88%,#000 90%)}
-#keys{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);font-size:14px;font-weight:500;text-align:center;width:min(46vw,420px);line-height:1.5;text-shadow:0 1px 4px #000}
-#hurt{position:absolute;inset:0;background:radial-gradient(closest-side,#0000 55%,#ff2b2bcc);opacity:0}
-#lens{position:absolute;inset:0;display:none;background:radial-gradient(ellipse 24.2% 47% at 25% 50%,#0000 97%,#000 100%),radial-gradient(ellipse 24.2% 47% at 75% 50%,#0000 97%,#000 100%);background-size:50% 100%,50% 100%;background-image:radial-gradient(ellipse 48% 47% at 50% 50%,#0000 96%,#000 100%);background-repeat:repeat-x}
-.duo #lens{display:block}.duo #aim,.duo #bars{display:none}
-.touch #keys{display:none}
-@media (max-width:820px){#task{font-size:14px}#bars{top:calc(50% + 48px)}#keys{display:none}}
+/* 任務：文字隨捲動換站 */
+#tale{position:absolute;color:#fff;opacity:0;visibility:hidden;transition:opacity .35s}#tale.on{opacity:1;visibility:visible}
+#tale h2{font-size:clamp(32px,4.4vw,68px);color:var(--y)}#tale p{margin-top:.7em;font-size:clamp(17px,1.35vw,21px);line-height:1.7;max-width:26em}
+#tale dl{display:flex;flex-wrap:wrap;gap:10px 30px;margin:18px 0 0}#tale dt{font-size:14px;color:#c9cad1}#tale dd{margin:0;font:900 clamp(26px,2.6vw,40px)/1.2 var(--serif)}
+#line{position:relative;display:flex;justify-content:space-between;max-width:430px;margin-top:clamp(18px,4vh,44px)}#line::before{content:"";position:absolute;left:22px;right:22px;top:19px;height:8px;background:#3a3b43}
+#line button{position:relative;width:44px;height:44px;display:grid;place-items:center}#line button::before{content:"";width:22px;height:22px;border-radius:50%;background:var(--k);border:5px solid #77787f}
+#line button.past::before{border-color:var(--c);background:var(--c)}#line button[aria-current=true]::before{width:34px;height:34px;background:#fff;border:8px solid var(--c)}
+#demoStick i{position:absolute;left:50%;top:50%;border-radius:50%;background:radial-gradient(circle at 38% 32%,#5a5b63,#141416 62%);box-shadow:0 6px 10px #000a}
+@media (max-width:820px),(max-aspect-ratio:1/1){#tale p{margin-top:.4em;line-height:1.55}#tale dl{margin-top:10px;gap:6px 22px}#line{margin-top:12px}}
 </style>
-<section id="stage" aria-label="海報與地鐵站">
+<section id="stage" aria-label="海報與遊戲任務">
 <div id="pin">
   <div id="home">
     <div style="display:contents"><div><h1 id="ttl" aria-label="VR 實作"><svg viewBox="0 0 468 230" aria-hidden="true"><path fill="currentColor" d="M0 0H46L115 170 184 0H230L138 230H92ZM250 0H380C421 0 455 33 455 75 455 109 433 137 400 146L465 230H408L348 150H296V230H250ZM296 42V108H378C396 108 411 93 411 75 411 57 396 42 378 42Z"/></svg>實作</h1>
@@ -77,19 +64,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       <button id="go" class="wide">戴上頭盔</button></div>
     <div id="slot"></div></div>
   </div>
-  <div id="strap"></div><div id="rim"></div>
-  <div id="world">
-    <canvas id="gl" aria-label="可操作的 3D 地鐵站場景"></canvas>
-    <div id="lens"></div>
-    <div id="hud">
-      <div id="hurt"></div><div id="aim"></div>
-      <div id="bars"><span id="hpT">HP 100 / 100</span><div class="bar" id="hp"><i></i></div><span id="enT">LIGHT / PALM 150 / 150</span><div class="bar" id="en"><i></i></div></div>
-      <div id="task"><strong id="say" aria-live="polite">按掌心砲就會自動瞄準射擊</strong><p id="goal">打敗 <span id="cnt">2</span> 隻機器人就能過關</p></div>
-      <button id="stick" aria-label="搖桿：拖曳移動"><i></i></button>
-      <button id="fire" aria-label="掌心砲：按一下射擊，自動瞄準">掌心砲</button>
-      <p id="keys">滑鼠轉頭、WASD 移動、按左鍵射擊。這是依遊戲畫面重新建模的網頁體驗版，不是 Unity 原作。</p>
-    </div>
-  </div>
+  <div id="dark"></div><div id="strap"></div><div id="rim"></div>
+  <div id="world" aria-label="實際遊玩畫面"></div>
+  <div id="tale"><div id="taleT" aria-live="polite"></div><div id="line" role="group" aria-label="任務站點"></div></div>
 </div>
 </section>
 
@@ -140,7 +117,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .tabs button[aria-pressed=true]{background:var(--k);color:var(--y)}
 </style>
   <article class="stop"><i class="node"></i>
-    <div class="txt"><h3>素材</h3><b>Unity Asset Store</b><p>遊戲裡許多元素來自公開的資源包，從模型到音效、從材質到動畫都有。</p><p>我們把下載的素材調整後整合進地鐵站，遊戲才能有更高的完成度。關掉幾個圖層，看看少了它們會剩下什麼。</p><p>車站場景出自 EmacEArt 的 <a href="https://assetstore.unity.com/packages/3d/environments/urban/pixeldrift-metro-subway-for-boomer-fps-vr-377470">PixelDrift: Metro Subway</a> 免費素材包；這個網頁裡的車站，是依遊戲畫面重新建模的體驗版。</p></div>
+    <div class="txt"><h3>素材</h3><b>Unity Asset Store</b><p>遊戲裡許多元素來自公開的資源包，從模型到音效、從材質到動畫都有。</p><p>我們把下載的素材調整後整合進地鐵站，遊戲才能有更高的完成度。關掉幾個圖層，看看少了它們會剩下什麼。</p><p>車站場景出自 EmacEArt 的 <a href="https://assetstore.unity.com/packages/3d/environments/urban/pixeldrift-metro-subway-for-boomer-fps-vr-377470">PixelDrift: Metro Subway</a> 免費素材包；這一站的 3D 模型，是依遊戲畫面為網頁重新製作的。</p></div>
     <div class="see"><div class="box" id="kit"><canvas id="gl2" aria-label="販賣機與路燈的 3D 模型"></canvas></div><div class="tabs" id="layers"><button data-l="mat" aria-pressed="true">材質</button><button data-l="light" aria-pressed="true">光源</button><button data-l="anim" aria-pressed="true">動畫</button><button data-l="snd" aria-pressed="false">音效</button></div></div>
   </article>
 
@@ -193,7 +170,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="see"><div class="box" id="fit" data-s="0"><svg viewBox="0 0 800 600" role="img" aria-label="手機放進頭盔的示意圖">
       <path d="M150 330C40 330 30 190 150 190H650C770 190 760 330 650 330" fill="none" stroke="#0c0c0e" stroke-width="34"/>
       <path d="M150 250H650Q700 250 706 300L722 470Q722 530 660 530H500Q470 530 452 500L430 466Q400 430 370 466L348 500Q330 530 300 530H140Q78 530 78 470L94 300Q100 250 150 250Z" fill="#1f2025"/>
-      <g id="ph"><rect x="170" y="282" width="460" height="214" rx="24" fill="#0c0c0e"/><rect x="182" y="293" width="436" height="192" rx="14" fill="#33343b"/><image href="img/station.webp" x="182" y="293" width="216" height="192" preserveAspectRatio="xMidYMid slice"/><image href="img/station.webp" x="402" y="293" width="216" height="192" preserveAspectRatio="xMidYMid slice"/><g id="apk"><rect x="330" y="339" width="140" height="100" rx="14" fill="#ffe100"/><text x="400" y="402" text-anchor="middle" font-size="36" font-weight="900" fill="#0c0c0e" font-family="sans-serif">.apk</text></g></g>
+      <g id="ph"><rect x="170" y="282" width="460" height="214" rx="24" fill="#0c0c0e"/><rect x="182" y="293" width="436" height="192" rx="14" fill="#33343b"/><image href="img/eyeL.webp" x="182" y="293" width="216" height="192" preserveAspectRatio="xMidYMid slice"/><image href="img/eyeR.webp" x="402" y="293" width="216" height="192" preserveAspectRatio="xMidYMid slice"/><g id="apk"><rect x="330" y="339" width="140" height="100" rx="14" fill="#ffe100"/><text x="400" y="402" text-anchor="middle" font-size="36" font-weight="900" fill="#0c0c0e" font-family="sans-serif">.apk</text></g></g>
       <path d="M78 410H722V470Q722 530 660 530H500Q470 530 452 500L430 466Q400 430 370 466L348 500Q330 530 300 530H140Q78 530 78 470Z" fill="#2b2c33"/><path d="M78 410H722V420H78Z" fill="#4b4c55"/><circle cx="196" cy="470" r="26" fill="#17181c"/><circle cx="604" cy="470" r="26" fill="#17181c"/>
       <g id="lit"><circle cx="196" cy="470" r="17" fill="#ffe100"/><circle cx="604" cy="470" r="17" fill="#ffe100"/></g>
       <g id="wave" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"><path d="M360 178A60 60 0 0 1 440 178M330 142A106 106 0 0 1 470 142M300 106A152 152 0 0 1 500 106"/></g></svg></div>
@@ -204,8 +181,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <style>
 #shots{background:var(--k);color:#fff;padding-right:0}
 #shots header{display:flex;justify-content:space-between;align-items:end;gap:20px;padding-right:var(--g);margin-bottom:32px}
-#shots header div{display:flex;gap:8px}
-#shots header button{width:52px;height:52px;border:2px solid #fff;font-size:22px}#shots header button:hover{background:var(--y);color:var(--k);border-color:var(--y)}
+#fullV{display:block;width:calc(100% - var(--g));aspect-ratio:1280/696;background:#000}#fullT{margin:14px var(--g) clamp(36px,5vw,64px) 0;max-width:40em}
+#hop{margin-bottom:16px;display:flex;gap:8px}
+#hop button{width:52px;height:52px;border:2px solid #fff;font-size:22px}#hop button:hover{background:var(--y);color:var(--k);border-color:var(--y)}
 #film{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:0;padding-right:var(--g);scrollbar-width:none}
 #film figure{flex:0 0 min(78vw,620px);scroll-snap-align:start}
 #film img{width:100%;aspect-ratio:10/8;object-fit:cover}
@@ -249,12 +227,15 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 </section>
 
 <section id="shots" class="band">
-  <header><h2>站內實況</h2><div><button id="prv" aria-label="上一張">‹</button><button id="nxt" aria-label="下一張">›</button></div></header>
+  <header><h2>站內實況</h2></header>
+  <video id="fullV" controls playsinline preload="none" poster="img/both.webp" aria-label="完整遊玩影片，左右眼並排，無聲"><source src="video/full.mp4" type="video/mp4"></video>
+  <p id="fullT">完整遊玩影片，1 分 53 秒。左右兩個畫面分別給兩隻眼睛看，放進頭盔就會合成立體影像。</p>
+  <div id="hop"><button id="prv" aria-label="上一張">‹</button><button id="nxt" aria-label="下一張">›</button></div>
   <div id="film" tabindex="0" aria-label="遊戲畫面">
     <figure><img src="img/drone.webp" alt="機械手掌射出紫色光球攻擊無人機" loading="lazy"><figcaption><b>掌心砲</b>無人機會瞄準並攻擊玩家。把它擊落，會掉出能量碎片或生命補給球。</figcaption></figure>
     <figure><img src="img/torch.webp" alt="手電筒照亮黑暗的樓梯" loading="lazy"><figcaption><b>手電筒</b>照亮看不見的角落。使用工具會消耗能量，被攻擊則損失生命值。</figcaption></figure>
     <figure><img src="img/station.webp" alt="昏暗的地鐵站，有販賣機、路燈與樓梯" loading="lazy"><figcaption><b>探索車站</b>從腕部介面切換工具，查看地圖掌握位置，與場景中的物件互動。</figcaption></figure>
-    <figure><img src="img/aim.webp" alt="機械手抬起瞄準黑暗的軌道" loading="lazy"><figcaption><b>逃出站區</b>故事主軸是躲避巡邏機器人、尋找鑰匙、恢復供電，最後設法逃離。劇情還在製作中。</figcaption></figure>
+    <figure><img src="img/c5.webp" alt="舉起搶來的武器，對抗湧入的無人機" loading="lazy"><figcaption><b>逃出站區</b>擊敗重裝守衛、部署爆破物、守住 20 秒，再從炸開的通道撤離。</figcaption></figure>
   </div>
 </section>
 

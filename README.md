@@ -6,7 +6,8 @@
 
 | 內容 | 位置 |
 | --- | --- |
-| 網頁體驗版 | `index.html`、`game.js`、`main.js` |
+| 互動網頁 | `index.html`、`main.js`、`game.js`（素材站的 3D 模型） |
+| 遊玩影片 | `video/`（`full.mp4` 是完整版，無聲） |
 | 展覽留言牆（平板用） | `guestbook/` |
 | 說明書 | `manual/`（準備中） |
 | 遊戲 APK | Releases（準備中） |

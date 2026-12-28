@@ -5,7 +5,7 @@
   const smooth = () => still.matches ? 'auto' : 'smooth';
 
   // 集章
-  const MARK = [['game', '站', '打敗機器人', 'stage'], ['env', '環', '轉動手機', 'room'], ['kit', '材', '切換圖層', 'kit'], ['pad', '操', '操作手把', 'pad'], ['build', '組', '組裝手把', 'build'], ['bug', '修', '排除問題', 'bugs']], KEY = 'vr-ticket';
+  const MARK = [['game', '站', '完成任務', 'stage'], ['env', '環', '轉動手機', 'room'], ['kit', '材', '切換圖層', 'kit'], ['pad', '操', '操作手把', 'pad'], ['build', '組', '組裝手把', 'build'], ['bug', '修', '排除問題', 'bugs']], KEY = 'vr-ticket';
   let got = {}, holder = ''; try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); got = o.got || {}; holder = String(o.name || '').slice(0, 10); } catch (_) { }
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ got, name: holder })); } catch (_) { } }; let passT = 0;
   const stamp = window.stamp = id => { if (got[id]) return; got[id] = 1; keep(); ticket(); const m = MARK.find(x => x[0] === id), n = Object.keys(got).length; $('passMsg').textContent = n === MARK.length ? '集滿了，去領車票' : `蓋章：${m[2]}`; $('pass').classList.add('pop'); clearTimeout(passT); passT = setTimeout(() => { $('pass').classList.remove('pop'); $('passMsg').textContent = '我的車票'; }, 2600); };
@@ -18,7 +18,7 @@
     g.fillStyle = '#0c0c0e'; g.fillRect(140, 332, 920, 14); MARK.forEach((m, i) => { const x = 140 + i * 184, on = got[m[0]]; g.save(); g.translate(x, 339); g.beginPath(); g.arc(0, 0, 62, 0, 7); g.fillStyle = on ? '#fff' : '#ffe100'; g.fill(); g.lineWidth = on ? 9 : 5; g.strokeStyle = on ? '#d5201f' : '#0c0c0e'; if (!on) g.setLineDash([12, 9]); else g.rotate((i % 2 ? -1 : 1) * .16); g.stroke(); g.setLineDash([]); if (on) { g.beginPath(); g.arc(0, 0, 50, 0, 7); g.lineWidth = 3; g.stroke(); g.fillStyle = '#d5201f'; g.font = `900 58px ${F}`; g.fillText(m[1], 0, 21); } g.restore(); g.fillStyle = '#0c0c0e'; g.font = `700 25px ${S}`; g.fillText(m[2], x, 442); });
     g.font = `500 24px ${S}`; g.fillText('高二自主學習', 600, 502); const im = $('tkImg'); im.src = c.toDataURL('image/png'); im.alt = `VR 實作地鐵站紀念車票，已蓋 ${n} 個章`;
   }
-  $('miss').addEventListener('click', e => { const id = e.target.dataset.go; if (!id) return; if (id === 'stage') $('go').click(); else $(id).scrollIntoView({ behavior: smooth(), block: 'center' }); });
+  $('miss').addEventListener('click', e => { const id = e.target.dataset.go; if (!id) return; if (id === 'stage') toStop(0); else $(id).scrollIntoView({ behavior: smooth(), block: 'center' }); });
   $('tkName').value = holder; $('tkName').addEventListener('input', e => { holder = e.target.value.trim().slice(0, 10); keep(); ticket(); }); $('pass').onclick = () => $('trip').scrollIntoView({ behavior: smooth() });
   ticket(); document.fonts && document.fonts.ready.then(ticket);
   let inStage = true, inTrip = false; const passShow = () => $('pass').classList.toggle('on', !inStage && !inTrip); new IntersectionObserver(e => { inStage = e[0].isIntersecting; passShow(); }).observe($('stage')); new IntersectionObserver(e => { inTrip = e[0].isIntersecting; passShow(); }).observe($('trip'));
@@ -37,24 +37,36 @@
   // 標題依欄寬縮放：有些裝置會放大文字，字會碰到頭盔
   const fitTitle = () => { const t = $('ttl'); t.style.fontSize = ''; for (let i = 0; i < 4 && t.scrollWidth > t.clientWidth + 1; i++) { const now = parseFloat(t.style.fontSize) || parseFloat(getComputedStyle(t).fontSize); t.style.fontSize = Math.floor(now * t.clientWidth / t.scrollWidth * .97) + 'px'; } };
   fitTitle(); addEventListener('resize', fitTitle);
-  const stage = $('stage'), pin = $('pin'), world = $('world'), rim = $('rim'), strap = $('strap'), slot = $('slot'), hud = $('hud'); let shown = -1;
+  const stage = $('stage'), pin = $('pin'), world = $('world'), rim = $('rim'), strap = $('strap'), slot = $('slot'), dark = $('dark'), tale = $('tale'); let shown = -1;
   // 頭盔鏡片外形：圓角矩形加上鼻樑凹口
   const visor = (x, y, w, h, k) => { const r = Math.min(w, h) * .3 * k, n = w * .11 * k, d = h * .24 * k, c = x + w / 2, b = y + h, q = v => v.toFixed(1); return `path("M${q(x + r)} ${q(y)}H${q(x + w - r)}Q${q(x + w)} ${q(y)} ${q(x + w)} ${q(y + r)}V${q(b - r)}Q${q(x + w)} ${q(b)} ${q(x + w - r)} ${q(b)}H${q(c + n * 1.5)}Q${q(c + n * .7)} ${q(b)} ${q(c + n * .45)} ${q(b - d * .6)}Q${q(c)} ${q(b - d * 1.35)} ${q(c - n * .45)} ${q(b - d * .6)}Q${q(c - n * .7)} ${q(b)} ${q(c - n * 1.5)} ${q(b)}H${q(x + r)}Q${q(x)} ${q(b)} ${q(x)} ${q(b - r)}V${q(y + r)}Q${q(x)} ${q(y)} ${q(x + r)} ${q(y)}Z")`; };
+  // 六個任務站：畫面取自實際遊玩影片
+  const TALE = [['停電的隧道', '沿著軌道往前走，羅盤會標出方向。黑暗裡，無人機正朝你飛來。'], ['掌心砲', '按住蓄力，放開發射。每一發都消耗能量，擊落無人機可以撿補給。'], ['重裝守衛', 'WARDEN II，血量 300。它會開火，也得換彈，換彈就是反擊的機會。'], ['搶下武器', '守衛倒下，撿走它的原型武裝，再到牆邊部署爆破物。'], ['守住 20 秒', '大量無人機湧進來。用搶來的武器撐到倒數結束。'], ['撤離成功', '牆被炸開，衝進光束區域離開。這是影片裡那一場的測試紀錄：', [['時間', '02:02'], ['擊落無人機', '21'], ['擊敗守衛', '1'], ['死亡', '0']]]];
+  const vids = TALE.map((_, i) => { const v = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'none'; v.poster = `img/c${i + 1}.webp`; v.src = `video/c${i + 1}.mp4`; world.append(v); return v; });
+  $('line').innerHTML = TALE.map((t, i) => `<button aria-label="第 ${i + 1} 站：${t[0]}"></button>`).join(''); const dots = [...$('line').children];
+  const LEAD = .95, STEP = .75, toStop = i => scrollTo({ top: stage.offsetTop + pin.clientHeight * (LEAD + STEP * (i + .45)), behavior: smooth() });
+  dots.forEach((b, i) => { b.onclick = () => toStop(i); });
+  let clip = -1, stop = -2, onStage = true; const play = v => { if (!still.matches && onStage) v.play().catch(() => { }); };
+  function show(i) { if (i === clip) return; clip = i; vids.forEach((v, n) => { v.classList.toggle('on', n === i); if (n === i) { try { v.currentTime = 0; } catch (_) { } play(v); } else v.pause(); }); const nx = vids[i + 1]; if (nx && stop >= 0) nx.preload = 'auto'; }
+  function station(i) { if (i === stop) return; stop = i; show(i < 0 ? 2 : i); tale.classList.toggle('on', i >= 0); if (i < 0) return; const [t, p, d] = TALE[i]; $('taleT').innerHTML = `<h2>${t}</h2><p>${p}</p>` + (d ? '<dl>' + d.map(x => `<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('') + '</dl>' : ''); dots.forEach((b, n) => { b.setAttribute('aria-current', n === i); b.classList.toggle('past', n < i); }); if (i === TALE.length - 1) stamp('game'); }
+  world.onclick = () => { const v = vids[clip]; if (v) v.paused ? v.play().catch(() => { }) : v.pause(); };
+  new IntersectionObserver(e => { onStage = e[0].isIntersecting; const v = vids[clip]; if (v) onStage ? play(v) : v.pause(); }).observe(pin);
   function poster(force) {
-    const H = pin.clientHeight, W = pin.clientWidth, raw = clamp(-stage.getBoundingClientRect().top / (H * 1.15)); if (!force && raw === shown) return; shown = raw;
-    const P = pin.getBoundingClientRect(), s = slot.getBoundingClientRect(), pad = Math.min(26, W * .035), w0 = Math.min(s.width - pad * 2, (s.height - pad * 2) * 1.75), h0 = Math.min(s.height - pad * 2, w0 / 1.12), cx0 = s.left - P.left + s.width / 2, cy0 = s.top - P.top + s.height / 2, p = ease(raw);
-    const cx = mix(cx0, W / 2, p), cy = mix(cy0, H / 2, p), w = mix(w0, W * 1.25, p), h = mix(h0, H * 1.45, p), k = 1 - p * .6, e = pad * (1 + p * 5), full = raw >= .985;
-    world.style.clipPath = full ? 'none' : visor(cx - w / 2, cy - h / 2, w, h, k); rim.style.clipPath = full ? 'none' : visor(cx - w / 2 - e, cy - h / 2 - e, w + e * 2, h + e * 2, k); world.style.visibility = rim.style.visibility = 'visible';
-    const sh = h * .26, wide = s.left - P.left < W * .2; strap.style.cssText = `height:${sh}px;top:${cy - sh * .75}px;left:${wide ? 0 : cx}px`;
-    G && G.shift(cx, cy, mix(clamp(h0 / H * 1.35, .3, 1), 1, p)); hud.classList.toggle('on', full); G && G.setMode(full ? 'play' : 'hero');
+    const H = pin.clientHeight, W = pin.clientWidth, y = -stage.getBoundingClientRect().top / H; if (!force && y === shown) return; shown = y;
+    const p = ease(clamp(y / LEAD)), tall = W <= 820 || W <= H, G0 = Math.max(W * .05, 18), P = pin.getBoundingClientRect(), s = slot.getBoundingClientRect(), pad = Math.min(26, W * .035);
+    const w0 = Math.min(s.width - pad * 2, (s.height - pad * 2) * 1.75), h0 = Math.min(s.height - pad * 2, w0 / 1.12), cx0 = s.left - P.left + s.width / 2, cy0 = s.top - P.top + s.height / 2;
+    const w1 = tall ? Math.min(W - G0 * 2, H * .54) : Math.min(W * .55, H * .86), h1 = Math.min(w1 * 1.02, H * (tall ? .54 : .88)), cx1 = tall ? W / 2 : W - G0 - w1 / 2, cy1 = tall ? G0 + h1 / 2 : H / 2;
+    const cx = mix(cx0, cx1, p), cy = mix(cy0, cy1, p), w = mix(w0, w1, p), h = mix(h0, h1, p), k = 1 - p * .45, e = pad;
+    world.style.cssText = `visibility:visible;width:${w}px;height:${h}px;transform:translate(${cx - w / 2}px,${cy - h / 2}px);clip-path:${visor(0, 0, w, h, k)}`; rim.style.clipPath = visor(cx - w / 2 - e, cy - h / 2 - e, w + e * 2, h + e * 2, k); rim.style.visibility = 'visible';
+    dark.style.clipPath = `circle(${p * Math.hypot(W, H) * 1.05}px at ${cx}px ${cy}px)`; const sh = h * .26, wide = s.left - P.left < W * .2; strap.style.cssText = `height:${sh}px;top:${cy - sh * .75}px;left:${wide ? 0 : cx}px`;
+    tale.style.cssText = tall ? `left:${G0}px;right:${G0}px;top:${cy1 + h1 / 2 + H * .03}px` : `left:${G0}px;width:${W - w1 - G0 * 3}px;top:50%;transform:translateY(-50%)`;
+    $('go').style.pointerEvents = p > .3 ? 'none' : ''; station(y < LEAD - .04 ? -1 : Math.min(TALE.length - 1, Math.max(0, Math.floor((y - LEAD) / STEP))));
   }
   document.fonts && document.fonts.ready.then(() => { fitTitle(); poster(true); });
-  $('go').onclick = () => scrollTo({ top: stage.offsetTop + pin.clientHeight * 1.2, behavior: smooth() });
+  $('go').onclick = () => toStop(0);
   $('top').onclick = () => scrollTo({ top: 0, behavior: smooth() });
-  new IntersectionObserver(e => { G && G.visible(e[0].isIntersecting); }).observe(pin);
-  if (!G) hud.style.display = 'none';
 
-  // 搖桿（遊戲與操縱站共用）
+  // 搖桿
   function joystick(el, cb) {
     const k = el.firstElementChild; let id = null; const set = (x, y) => { k.style.transform = `translate(${x * 34}%,${y * 34}%)`; cb(x, y); };
     const mv = e => { const r = el.getBoundingClientRect(); let x = (e.clientX - r.left - r.width / 2) / (r.width * .38), y = (e.clientY - r.top - r.height / 2) / (r.height * .38); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } set(x, y); };
@@ -62,7 +74,6 @@
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => el.addEventListener(n, () => { if (id !== null) { id = null; set(0, 0); } }));
     const K = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }; el.addEventListener('keydown', e => { if (K[e.key]) { e.preventDefault(); set(...K[e.key]); } }); el.addEventListener('keyup', e => { if (K[e.key]) set(0, 0); }); el.addEventListener('blur', () => set(0, 0));
   }
-  joystick($('stick'), (x, y) => G && G.move(x, y));
 
   // 路線與列車
   const route = $('route'), r0 = $('r0'), r1 = $('r1'), nodes = $$('.node', route), cars = $('cars'); let len = 0, stops = [], pos = 0;
@@ -142,7 +153,7 @@
   }
 
   // 頭盔牆
-  const views = ['station', 'drone', 'torch', 'aim'], F = $('faces'); F.innerHTML = Array.from({ length: 15 }, (_, i) => `<button aria-label="看第 ${i + 1} 位眼前的畫面"><img src="img/f${i + 17}.webp" alt="" loading="lazy"><img src="img/${views[(i * 3 + (i / 5 | 0)) % 4]}.webp" alt="" loading="lazy"></button>`).join('');
+  const views = ['c1', 'c2', 'c3', 'c5'], F = $('faces'); F.innerHTML = Array.from({ length: 15 }, (_, i) => `<button aria-label="看第 ${i + 1} 位眼前的畫面"><img src="img/f${i + 17}.webp" alt="" loading="lazy"><img src="img/${views[(i * 3 + (i / 5 | 0)) % 4]}.webp" alt="" loading="lazy"></button>`).join('');
   const fb = [...F.children]; fb.forEach(b => { b.onclick = () => b.classList.toggle('in'); if (matchMedia('(hover:hover)').matches) { b.onpointerenter = () => b.classList.add('in'); b.onpointerleave = () => b.classList.remove('in'); } });
   new IntersectionObserver((e, o) => { if (e[0].isIntersecting && !still.matches) { o.disconnect(); fb.forEach((b, i) => { const d = (i % 5 + (i / 5 | 0)) * 110; setTimeout(() => b.classList.add('in'), 400 + d); setTimeout(() => b.classList.remove('in'), 1500 + d); }); } }, { threshold: .4 }).observe(F);
 
