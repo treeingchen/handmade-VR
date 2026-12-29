@@ -37,30 +37,34 @@
   // 標題依欄寬縮放：有些裝置會放大文字，字會碰到頭盔
   const fitTitle = () => { const t = $('ttl'); t.style.fontSize = ''; for (let i = 0; i < 4 && t.scrollWidth > t.clientWidth + 1; i++) { const now = parseFloat(t.style.fontSize) || parseFloat(getComputedStyle(t).fontSize); t.style.fontSize = Math.floor(now * t.clientWidth / t.scrollWidth * .97) + 'px'; } };
   fitTitle(); addEventListener('resize', fitTitle);
-  const stage = $('stage'), pin = $('pin'), world = $('world'), rim = $('rim'), strap = $('strap'), slot = $('slot'), dark = $('dark'), tale = $('tale'); let shown = -1;
+  const stage = $('stage'), pin = $('pin'), world = $('world'), rim = $('rim'), head = $('head'), slot = $('slot'), dark = $('dark'), tale = $('tale'); let shown = -1;
   // 頭盔鏡片外形：圓角矩形加上鼻樑凹口
   const visor = (x, y, w, h, k) => { const r = Math.min(w, h) * .3 * k, n = w * .11 * k, d = h * .24 * k, c = x + w / 2, b = y + h, q = v => v.toFixed(1); return `path("M${q(x + r)} ${q(y)}H${q(x + w - r)}Q${q(x + w)} ${q(y)} ${q(x + w)} ${q(y + r)}V${q(b - r)}Q${q(x + w)} ${q(b)} ${q(x + w - r)} ${q(b)}H${q(c + n * 1.5)}Q${q(c + n * .7)} ${q(b)} ${q(c + n * .45)} ${q(b - d * .6)}Q${q(c)} ${q(b - d * 1.35)} ${q(c - n * .45)} ${q(b - d * .6)}Q${q(c - n * .7)} ${q(b)} ${q(c - n * 1.5)} ${q(b)}H${q(x + r)}Q${q(x)} ${q(b)} ${q(x)} ${q(b - r)}V${q(y + r)}Q${q(x)} ${q(y)} ${q(x + r)} ${q(y)}Z")`; };
   // 六個任務站：畫面取自實際遊玩影片
-  const TALE = [['停電的隧道', '沿著軌道往前走，羅盤會標出方向。黑暗裡，無人機正朝你飛來。'], ['掌心砲', '按住蓄力，放開發射。每一發都消耗能量，擊落無人機可以撿補給。'], ['重裝守衛', 'WARDEN II，血量 300。它會開火，也得換彈，換彈就是反擊的機會。'], ['搶下武器', '守衛倒下，撿走它的原型武裝，再到牆邊部署爆破物。'], ['守住 20 秒', '大量無人機湧進來。用搶來的武器撐到倒數結束。'], ['撤離成功', '牆被炸開，衝進光束區域離開。這是影片裡那一場的測試紀錄：', [['時間', '02:02'], ['擊落無人機', '21'], ['擊敗守衛', '1'], ['死亡', '0']]]];
+  const TALE = [['停電的隧道', '沿著軌道往前走，羅盤會標出方向。黑暗裡，無人機正朝你飛來。'], ['掌心砲', '按住蓄力，放開發射。每一發都消耗能量，擊落無人機可以撿補給。'], ['重裝守衛', 'WARDEN II，血量 300。它會開火，也得換彈，換彈就是反擊的機會。'], ['搶下武器', '守衛倒下，撿走它的原型武裝，再到牆邊部署爆破物。'], ['守住 20 秒', '大量無人機湧進來。用搶來的武器撐到倒數結束。'], ['撤離成功', '牆被炸開，衝進光束區域離開。這是下面那支影片的成績：', [['評價', 'A'], ['時間', '02:53'], ['擊落無人機', '25'], ['死亡', '0']]]];
   const vids = TALE.map((_, i) => { const v = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'none'; v.poster = `img/c${i + 1}.webp`; v.src = `video/c${i + 1}.mp4`; world.append(v); return v; });
-  $('line').innerHTML = TALE.map((t, i) => `<button aria-label="第 ${i + 1} 站：${t[0]}"></button>`).join(''); const dots = [...$('line').children];
-  const LEAD = .95, STEP = .75, toStop = i => scrollTo({ top: stage.offsetTop + pin.clientHeight * (LEAD + STEP * (i + .45)), behavior: smooth() });
+  $('line').innerHTML = '<i></i>' + TALE.map((t, i) => `<button aria-label="第 ${i + 1} 站：${t[0]}"></button>`).join(''); const fill = $('line').firstChild, dots = $$('button', $('line'));
+  const LEAD = .7, STEP = .5, toStop = i => scrollTo({ top: stage.offsetTop + pin.clientHeight * (LEAD + STEP * (i + .5)), behavior: smooth() });
   dots.forEach((b, i) => { b.onclick = () => toStop(i); });
   let clip = -1, stop = -2, onStage = true; const play = v => { if (!still.matches && onStage) v.play().catch(() => { }); };
-  function show(i) { if (i === clip) return; clip = i; vids.forEach((v, n) => { v.classList.toggle('on', n === i); if (n === i) { try { v.currentTime = 0; } catch (_) { } play(v); } else v.pause(); }); const nx = vids[i + 1]; if (nx && stop >= 0) nx.preload = 'auto'; }
+  // 新影片真的開始播才換上去，中間不會閃黑或停格
+  function show(i) { if (i === clip) return; clip = i; const v = vids[i], swap = () => { if (clip !== i) return; vids.forEach((x, n) => { x.classList.toggle('on', n === i); if (n !== i) x.pause(); }); }; v.preload = 'auto'; if (still.matches || !onStage) return swap(); const t = setTimeout(swap, 500); v.play().then(() => { clearTimeout(t); swap(); }, () => { clearTimeout(t); swap(); }); }
+  const warm = i => { const v = vids[i]; if (!v) return; const go = () => warm(i + 1); if (v.readyState > 3) return go(); v.addEventListener('canplaythrough', go, { once: true }); v.preload = 'auto'; }; addEventListener('load', () => setTimeout(warm, 800, 0));
   function station(i) { if (i === stop) return; stop = i; show(i < 0 ? 2 : i); tale.classList.toggle('on', i >= 0); if (i < 0) return; const [t, p, d] = TALE[i]; $('taleT').innerHTML = `<h2>${t}</h2><p>${p}</p>` + (d ? '<dl>' + d.map(x => `<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('') + '</dl>' : ''); dots.forEach((b, n) => { b.setAttribute('aria-current', n === i); b.classList.toggle('past', n < i); }); if (i === TALE.length - 1) stamp('game'); }
   world.onclick = () => { const v = vids[clip]; if (v) v.paused ? v.play().catch(() => { }) : v.pause(); };
   new IntersectionObserver(e => { onStage = e[0].isIntersecting; const v = vids[clip]; if (v) onStage ? play(v) : v.pause(); }).observe(pin);
+  // 尺寸只在版面改變時量一次；捲動時只動 transform，平板才跟得上
+  let M = null; function measure() {
+    const H = pin.clientHeight, W = pin.clientWidth, tall = W <= 820 || W <= H, G0 = Math.max(W * .05, 18), pad = Math.min(26, W * .035), P = pin.getBoundingClientRect(), s = slot.getBoundingClientRect(); stage.classList.toggle('tall', tall);
+    const w = tall ? Math.min(W - G0 * 2, H * .54) : Math.min(W * .55, H * .86), h = Math.min(w * 1.02, H * (tall ? .54 : .88)), k0 = Math.min((s.width - pad * 2) / w, (s.height - pad * 2) / h);
+    head.style.width = w + pad * 2 + 'px'; head.style.height = h + pad * 2 + 'px'; world.style.cssText = `left:${pad}px;top:${pad}px;width:${w}px;height:${h}px;clip-path:${visor(0, 0, w, h, .85)}`; rim.style.clipPath = visor(0, 0, w + pad * 2, h + pad * 2, .85); head.style.visibility = 'visible';
+    const cx1 = tall ? W / 2 : W - G0 - w / 2, cy1 = tall ? G0 + h / 2 : H / 2; tale.style.cssText = tall ? `left:${G0}px;right:${G0}px;top:${cy1 + h / 2 + H * .03}px` : `left:${G0}px;width:${W - w - G0 * 3}px;top:50%;transform:translateY(-50%)`;
+    M = { H, top: stage.offsetTop, w: w + pad * 2, h: h + pad * 2, k0, cx0: s.left - P.left + s.width / 2, cy0: s.top - P.top + s.height / 2, cx1, cy1, R: Math.hypot(W, H) * 1.05 / 300 };
+  }
   function poster(force) {
-    const H = pin.clientHeight, W = pin.clientWidth, y = -stage.getBoundingClientRect().top / H; if (!force && y === shown) return; shown = y;
-    const p = ease(clamp(y / LEAD)), tall = W <= 820 || W <= H, G0 = Math.max(W * .05, 18), P = pin.getBoundingClientRect(), s = slot.getBoundingClientRect(), pad = Math.min(26, W * .035);
-    const w0 = Math.min(s.width - pad * 2, (s.height - pad * 2) * 1.75), h0 = Math.min(s.height - pad * 2, w0 / 1.12), cx0 = s.left - P.left + s.width / 2, cy0 = s.top - P.top + s.height / 2;
-    const w1 = tall ? Math.min(W - G0 * 2, H * .54) : Math.min(W * .55, H * .86), h1 = Math.min(w1 * 1.02, H * (tall ? .54 : .88)), cx1 = tall ? W / 2 : W - G0 - w1 / 2, cy1 = tall ? G0 + h1 / 2 : H / 2;
-    const cx = mix(cx0, cx1, p), cy = mix(cy0, cy1, p), w = mix(w0, w1, p), h = mix(h0, h1, p), k = 1 - p * .45, e = pad;
-    world.style.cssText = `visibility:visible;width:${w}px;height:${h}px;transform:translate(${cx - w / 2}px,${cy - h / 2}px);clip-path:${visor(0, 0, w, h, k)}`; rim.style.clipPath = visor(cx - w / 2 - e, cy - h / 2 - e, w + e * 2, h + e * 2, k); rim.style.visibility = 'visible';
-    dark.style.clipPath = `circle(${p * Math.hypot(W, H) * 1.05}px at ${cx}px ${cy}px)`; const sh = h * .26, wide = s.left - P.left < W * .2; strap.style.cssText = `height:${sh}px;top:${cy - sh * .75}px;left:${wide ? 0 : cx}px`;
-    tale.style.cssText = tall ? `left:${G0}px;right:${G0}px;top:${cy1 + h1 / 2 + H * .03}px` : `left:${G0}px;width:${W - w1 - G0 * 3}px;top:50%;transform:translateY(-50%)`;
-    $('go').style.pointerEvents = p > .3 ? 'none' : ''; station(y < LEAD - .04 ? -1 : Math.min(TALE.length - 1, Math.max(0, Math.floor((y - LEAD) / STEP))));
+    if (force || !M) measure(); const y = (scrollY - M.top) / M.H; if (!force && y === shown) return; shown = y; if (!force && y > 6) return;
+    const p = ease(clamp(y / LEAD)), cx = mix(M.cx0, M.cx1, p), cy = mix(M.cy0, M.cy1, p), k = mix(M.k0, 1, p); head.style.transform = `translate3d(${cx - M.w * k / 2}px,${cy - M.h * k / 2}px,0) scale(${k})`; dark.style.transform = `translate3d(${cx}px,${cy}px,0) scale(${p * M.R})`;
+    const f = (y - LEAD) / STEP; fill.style.transform = `scaleX(${clamp((f - .5) / (TALE.length - 1))})`; $('go').style.pointerEvents = p > .3 ? 'none' : ''; station(f < -.08 ? -1 : Math.min(TALE.length - 1, Math.max(0, Math.floor(f))));
   }
   document.fonts && document.fonts.ready.then(() => { fitTitle(); poster(true); });
   $('go').onclick = () => toStop(0);
@@ -76,22 +80,22 @@
   }
 
   // 路線與列車
-  const route = $('route'), r0 = $('r0'), r1 = $('r1'), nodes = $$('.node', route), cars = $('cars'); let len = 0, stops = [], pos = 0;
-  cars.innerHTML = [0, 1, 2].map(i => `<g><rect x="-23" y="-12" width="46" height="24" rx="${i ? 5 : 9}" fill="#0c0c0e"/><rect x="-16" y="-6" width="32" height="12" rx="2" fill="#fff"/>${i ? '' : '<circle cx="19" cy="-6" r="2.5" fill="#fff"/><circle cx="19" cy="6" r="2.5" fill="#fff"/>'}</g>`).join('');
+  const route = $('route'), r1 = $('r1'), nodes = $$('.node', route), cars = $('cars'); let len = 0, stops = [], pos = 0;
+  cars.innerHTML = [0, 1, 2].map(i => `<svg viewBox="-23 -12 46 24"><rect x="-23" y="-12" width="46" height="24" rx="${i ? 5 : 9}" fill="#0c0c0e"/><rect x="-16" y="-6" width="32" height="12" rx="2" fill="#fff"/>${i ? '' : '<circle cx="19" cy="-6" r="2.5" fill="#fff"/><circle cx="19" cy="6" r="2.5" fill="#fff"/>'}</svg>`).join('');
+  // 路線只在版面改變時計算，存成表；橫向路段也分到捲動距離，列車不會突然衝過去
+  const GAP = 4; let tab = [], keys = [], top0 = 0, high = 0, seen = -1;
   function rail() {
-    const b = route.getBoundingClientRect(), P = nodes.map(n => { const r = n.parentNode.getBoundingClientRect(); return [n.offsetLeft + n.parentNode.offsetLeft + n.offsetWidth / 2, n.offsetTop + n.parentNode.offsetTop + n.offsetHeight / 2, r.bottom - b.top]; }); let d = `M${P[0][0]} 0`;
+    const b = route.getBoundingClientRect(), P = nodes.map(n => [n.offsetLeft + n.parentNode.offsetLeft + n.offsetWidth / 2, n.offsetTop + n.parentNode.offsetTop + n.offsetHeight / 2, n.parentNode.getBoundingClientRect().bottom - b.top]); let d = `M${P[0][0]} 0`; top0 = b.top + scrollY; high = b.height;
     P.forEach((p, i) => { const n = P[i + 1]; if (!n) { d += `V${b.height}`; return; } if (Math.abs(n[0] - p[0]) < 4) return; const y = p[2], s = Math.sign(n[0] - p[0]), R = 46; d += `V${y - R}Q${p[0]} ${y} ${p[0] + R * s} ${y}H${n[0] - R * s}Q${n[0]} ${y} ${n[0]} ${y + R}`; });
-    r0.setAttribute('d', d); r1.setAttribute('d', d); len = r1.getTotalLength(); r1.style.strokeDasharray = len;
-    stops = P.map(p => { let lo = 0, hi = len; for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2; r1.getPointAtLength(m).y < p[1] - .5 ? lo = m : hi = m; } return lo; }); run(1);
+    r1.setAttribute('d', d); len = r1.getTotalLength(); tab = []; for (let l = 0; l <= len + GAP; l += GAP) { const q = r1.getPointAtLength(Math.min(l, len)); tab.push([q.x, q.y, 0]); } tab.forEach((q, i) => { const a = tab[Math.max(0, i - 1)], c = tab[Math.min(tab.length - 1, i + 1)]; q[2] = Math.atan2(c[1] - a[1], c[0] - a[0]) * 57.3; });
+    stops = P.map(p => tab.findIndex(q => q[1] >= p[1]) * GAP); keys = [[0, 0], ...P.map((p, i) => [p[1], stops[i]]), [high, len]]; seen = -1; run(1);
   }
   function run(k) {
-    if (!len) return; const b = route.getBoundingClientRect(), y = clamp(innerHeight * .56 - b.top, 0, b.height); let lo = 0, hi = len; for (let i = 0; i < 16; i++) { const m = (lo + hi) / 2; r1.getPointAtLength(m).y < y ? lo = m : hi = m; }
-    // 橫向路段以前後站的捲動位置補間，列車才不會瞬間跳過
-    const want = lo; pos += (want - pos) * (still.matches ? 1 : k); if (Math.abs(want - pos) < .4) pos = want;
-    r1.style.strokeDashoffset = len - pos; [...cars.children].forEach((c, i) => { const l = Math.max(0, pos - i * 50), p = r1.getPointAtLength(l), q = r1.getPointAtLength(Math.min(len, l + 2)), z = r1.getPointAtLength(Math.max(0, l - 2)); c.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${Math.atan2(q.y - z.y, q.x - z.x) * 57.3})`); c.style.opacity = pos - i * 50 > 4 ? 1 : 0; });
-    nodes.forEach((n, i) => n.classList.toggle('hit', pos >= stops[i] - 4));
+    if (!len) return; const y = clamp(innerHeight * .56 - top0 + scrollY, 0, high); let i = 1; while (i < keys.length - 1 && y > keys[i][0]) i++; const [y0, l0] = keys[i - 1], [y1, l1] = keys[i], want = mix(l0, l1, clamp((y - y0) / (y1 - y0 || 1)));
+    pos = still.matches || Math.abs(want - pos) < .5 ? want : pos + (want - pos) * k; if (pos === seen) return; seen = pos;
+    [...cars.children].forEach((c, n) => { const l = Math.max(0, pos - n * 50) / GAP, a = tab[Math.floor(l)], q = tab[Math.min(tab.length - 1, Math.floor(l) + 1)], f = l % 1; c.style.transform = `translate3d(${mix(a[0], q[0], f)}px,${mix(a[1], q[1], f)}px,0) rotate(${a[2]}deg)`; c.style.opacity = pos - n * 50 > 4 ? 1 : 0; }); nodes.forEach((n, m) => n.classList.toggle('hit', pos >= stops[m] - 6));
   }
-  new ResizeObserver(rail).observe(route); document.fonts && document.fonts.ready.then(rail); addEventListener('resize', () => { shown = -1; poster(true); });
+  new ResizeObserver(rail).observe(route); document.fonts && document.fonts.ready.then(rail); addEventListener('resize', () => poster(true)); new ResizeObserver(() => { M && (M.top = stage.offsetTop); top0 = route.getBoundingClientRect().top + scrollY; }).observe(document.body);
 
   // 環境：雙眼方塊房間
   const seed = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(77), room = $('room'); let ra = 0, rb = 0, ta = -28, tb = 0, rd = null;
@@ -125,10 +129,6 @@
   // 素材：進站時逐層亮起
   new IntersectionObserver((e, o) => { if (e[0].isIntersecting && kit) { o.disconnect(); layers.slice(0, 3).forEach((b, i) => { layer(b, false); setTimeout(() => auto && layer(b, true), 900 + i * 850); }); } }, { threshold: .55 }).observe($('kit'));
 
-  // 遊戲畫面
-  const film = $('film'), hop = d => { const f = $$('figure', film), i = f.reduce((b, x, n) => Math.abs(x.offsetLeft - film.offsetLeft - film.scrollLeft) < Math.abs(f[b].offsetLeft - film.offsetLeft - film.scrollLeft) ? n : b, 0), n = clamp(i + d, 0, f.length - 1); film.scrollTo({ left: f[n].offsetLeft - film.offsetLeft, behavior: smooth() }); };
-  $('prv').onclick = () => hop(-1); $('nxt').onclick = () => hop(1); film.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); hop(e.key === 'ArrowRight' ? 1 : -1); } });
-
   // 碰撞器
   const wc = $('wall'), g = wc.getContext('2d'); let solid = false, bx = -.1, bt = 0, bump = 0, wallOn = false; $('col').onclick = e => { stamp('bug'); solid = !solid; press(e.currentTarget, solid); e.currentTarget.textContent = solid ? '碰撞器已啟用' : '啟用碰撞器'; bx = -.1; };
   function wallTick(dt) {
@@ -158,6 +158,6 @@
   new IntersectionObserver((e, o) => { if (e[0].isIntersecting && !still.matches) { o.disconnect(); fb.forEach((b, i) => { const d = (i % 5 + (i / 5 | 0)) * 110; setTimeout(() => b.classList.add('in'), 400 + d); setTimeout(() => b.classList.remove('in'), 1500 + d); }); } }, { threshold: .4 }).observe(F);
 
   // 主迴圈
-  let last = performance.now(); function tick(n) { const dt = Math.min(.05, (n - last) / 1000); last = n; poster(); const r = route.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) run(.14); if (roomOn) roomTick(dt); if (padOn) padTick(dt); if (wallOn) wallTick(dt); if (perfOn) perfTick(dt); requestAnimationFrame(tick); }
+  let last = performance.now(); function tick(n) { const dt = Math.min(.05, (n - last) / 1000); last = n; poster(); if (scrollY + innerHeight > top0 && scrollY < top0 + high) run(1 - Math.exp(-dt * 10)); if (roomOn) roomTick(dt); if (padOn) padTick(dt); if (wallOn) wallTick(dt); if (perfOn) perfTick(dt); requestAnimationFrame(tick); }
   poster(true); requestAnimationFrame(tick);
 }

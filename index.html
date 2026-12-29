@@ -25,11 +25,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <body>
 
 <style>
-#stage{height:640vh;height:640svh;position:relative;background:var(--k)}
+#stage{height:470vh;height:470svh;position:relative;background:var(--k)}
 #pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--y)}
-#world{position:absolute;left:0;top:0;background:#000;visibility:hidden;will-change:clip-path}
-#world video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s}#world video.on{opacity:1}
-#dark{position:absolute;inset:0;background:var(--k);clip-path:circle(0);pointer-events:none}
+#head{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;visibility:hidden}
+#world{position:absolute;background:#000;overflow:hidden}
+#world video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}#world video.on{opacity:1;z-index:1;transition:opacity .3s}
+#dark{position:absolute;left:0;top:0;width:600px;height:600px;margin:-300px;border-radius:50%;background:var(--k);pointer-events:none;will-change:transform;transform:scale(0)}
 #home{position:absolute;inset:0;padding:clamp(20px,5vh,56px) var(--g);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:4vw;align-items:center}
 #ttl{margin:0 0 .16em;font:900 min(8.4vw,22vh)/1 var(--serif);display:flex;align-items:center;gap:.06em;white-space:nowrap}
 #ttl svg{width:1.63em;height:.8em;flex:none}
@@ -39,7 +40,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #go{margin-top:clamp(14px,3vh,28px);min-height:48px;padding:0 24px;background:var(--k);color:var(--y);font-weight:700}
 #go:hover{background:var(--c)}#go:hover{color:var(--k)}
 #slot{align-self:stretch}
-#rim,#strap{position:absolute;background:var(--k)}#rim{inset:0;visibility:hidden}#strap{right:0;height:0}
+#rim{position:absolute;inset:0;background:var(--k)}#strap{position:absolute;background:var(--k);height:24%;top:32%;left:50%;width:400vw}.tall #strap{left:-200vw}
 @media (max-width:820px),(max-aspect-ratio:1/1){
 #home{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:18px var(--g) 22px}
 #ttl{font-size:min(18vw,13vh)}#home p{font-size:16px;line-height:1.6}#home h2{margin-top:10px;font-size:min(5vw,30px)}
@@ -48,7 +49,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #tale{position:absolute;color:#fff;opacity:0;visibility:hidden;transition:opacity .35s}#tale.on{opacity:1;visibility:visible}
 #tale h2{font-size:clamp(32px,4.4vw,68px);color:var(--y)}#tale p{margin-top:.7em;font-size:clamp(17px,1.35vw,21px);line-height:1.7;max-width:26em}
 #tale dl{display:flex;flex-wrap:wrap;gap:10px 30px;margin:18px 0 0}#tale dt{font-size:14px;color:#c9cad1}#tale dd{margin:0;font:900 clamp(26px,2.6vw,40px)/1.2 var(--serif)}
-#line{position:relative;display:flex;justify-content:space-between;max-width:430px;margin-top:clamp(18px,4vh,44px)}#line::before{content:"";position:absolute;left:22px;right:22px;top:19px;height:8px;background:#3a3b43}
+#line{position:relative;display:flex;justify-content:space-between;max-width:430px;margin-top:clamp(18px,4vh,44px)}#line::before{content:"";position:absolute;left:22px;right:22px;top:19px;height:8px;background:#3a3b43}#line i{position:absolute;left:22px;right:22px;top:19px;height:8px;background:var(--c);transform:scaleX(0);transform-origin:0 0}
 #line button{position:relative;width:44px;height:44px;display:grid;place-items:center}#line button::before{content:"";width:22px;height:22px;border-radius:50%;background:var(--k);border:5px solid #77787f}
 #line button.past::before{border-color:var(--c);background:var(--c)}#line button[aria-current=true]::before{width:34px;height:34px;background:#fff;border:8px solid var(--c)}
 #demoStick i{position:absolute;left:50%;top:50%;border-radius:50%;background:radial-gradient(circle at 38% 32%,#5a5b63,#141416 62%);box-shadow:0 6px 10px #000a}
@@ -64,10 +65,17 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       <button id="go" class="wide">戴上頭盔</button></div>
     <div id="slot"></div></div>
   </div>
-  <div id="dark"></div><div id="strap"></div><div id="rim"></div>
-  <div id="world" aria-label="實際遊玩畫面"></div>
+  <div id="dark"></div>
+  <div id="head"><div id="strap"></div><div id="rim"></div><div id="world" aria-label="實際遊玩畫面"></div></div>
   <div id="tale"><div id="taleT" aria-live="polite"></div><div id="line" role="group" aria-label="任務站點"></div></div>
 </div>
+</section>
+
+<section id="shots" class="band">
+  <h2>完整的一場</h2>
+  <video id="fullV" controls playsinline preload="none" poster="img/both.webp" aria-label="完整遊玩影片，左右眼並排"><source src="video/full.mp4" type="video/mp4"></video>
+  <p id="fullT">2 分 40 秒，有遊戲音效。左右兩個畫面分別給兩隻眼睛看，放進頭盔就會合成立體影像。</p>
+  <div id="film"><figure><img src="img/torch.webp" alt="手電筒照亮黑暗的樓梯" loading="lazy"><figcaption><b>手電筒</b>照亮看不見的角落。使用工具會消耗能量，被攻擊則損失生命值。</figcaption></figure><figure><img src="img/station.webp" alt="昏暗的地鐵站，有販賣機、路燈與樓梯" loading="lazy"><figcaption><b>探索車站</b>從腕部介面切換工具，查看地圖掌握位置，與場景中的物件互動。</figcaption></figure></div>
 </section>
 
 <style>
@@ -78,7 +86,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #route{position:relative;background:var(--y);padding:0 var(--g) 60px}
 #rail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 #rail path{fill:none;stroke-linejoin:round}
-.car{fill:var(--k)}
+#cars svg{position:absolute;left:-23px;top:-12px;width:46px;height:24px;z-index:1;will-change:transform;opacity:0}
 .stop{position:relative;display:grid;gap:clamp(24px,5vw,80px);align-items:center;grid-template-columns:72px minmax(0,.8fr) minmax(0,1.2fr);padding:clamp(56px,8vw,110px) 0}
 .stop:nth-of-type(even){grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr) 72px}
 .stop:nth-of-type(even) .txt{order:2}.stop:nth-of-type(even) .node{order:3}
@@ -103,7 +111,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 </section>
 
 <section id="route" aria-label="製作路線">
-  <svg id="rail" aria-hidden="true"><path id="r0" stroke="#0c0c0e" stroke-opacity=".16" stroke-width="16"/><path id="r1" stroke="#12a5d1" stroke-width="16"/><g id="cars"></g></svg>
+  <svg id="rail" aria-hidden="true"><path id="r1" stroke="#12a5d1" stroke-width="16"/></svg><div id="cars" aria-hidden="true"></div>
 
   <article class="stop"><i class="node"></i>
     <div class="txt"><h3>環境</h3><b>Unity 3D 與 Google Cardboard</b><p>我們參考 Google Cardboard 官方範例，建立手機 VR 的基本環境。</p><p>Cardboard XR Plugin 負責雙眼立體顯示與頭部旋轉追蹤，玩家轉動手機，看到的方向就跟著改變。</p></div>
@@ -179,16 +187,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 </section>
 
 <style>
-#shots{background:var(--k);color:#fff;padding-right:0}
-#shots header{display:flex;justify-content:space-between;align-items:end;gap:20px;padding-right:var(--g);margin-bottom:32px}
-#fullV{display:block;width:calc(100% - var(--g));aspect-ratio:1280/696;background:#000}#fullT{margin:14px var(--g) clamp(36px,5vw,64px) 0;max-width:40em}
-#hop{margin-bottom:16px;display:flex;gap:8px}
-#hop button{width:52px;height:52px;border:2px solid #fff;font-size:22px}#hop button:hover{background:var(--y);color:var(--k);border-color:var(--y)}
-#film{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:0;padding-right:var(--g);scrollbar-width:none}
-#film figure{flex:0 0 min(78vw,620px);scroll-snap-align:start}
-#film img{width:100%;aspect-ratio:10/8;object-fit:cover}
+#shots{background:var(--k);color:#fff}#shots h2{margin-bottom:28px}
+#fullV{display:block;width:100%;aspect-ratio:1280/684;background:#000}#fullT{margin:14px 0 clamp(36px,5vw,64px);max-width:40em}
+#film{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,40px)}#film img{width:100%;aspect-ratio:10/8;object-fit:cover}
 #film b{display:block;font:900 24px/1.4 var(--serif);margin-top:16px;color:var(--y)}
-#film figcaption{max-width:32em}
+@media (max-width:620px){#film{grid-template-columns:minmax(0,1fr)}}
 </style>
 <style>
 #build{background:var(--c)}
@@ -226,18 +229,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   </div><div id="tray"><button data-p="esp"><svg><use href="#pEsp"/></svg>ESP32</button><button data-p="btnA"><svg><use href="#pBtn"/></svg>按鈕一</button><button data-p="joy"><svg><use href="#pJoy"/></svg>搖桿</button><button data-p="btnB"><svg><use href="#pBtn"/></svg>按鈕二</button><button data-p="wire"><svg><use href="#pWire"/></svg>電線</button><button id="again">重新組裝</button></div></div>
 </section>
 
-<section id="shots" class="band">
-  <header><h2>站內實況</h2></header>
-  <video id="fullV" controls playsinline preload="none" poster="img/both.webp" aria-label="完整遊玩影片，左右眼並排，無聲"><source src="video/full.mp4" type="video/mp4"></video>
-  <p id="fullT">完整遊玩影片，1 分 53 秒。左右兩個畫面分別給兩隻眼睛看，放進頭盔就會合成立體影像。</p>
-  <div id="hop"><button id="prv" aria-label="上一張">‹</button><button id="nxt" aria-label="下一張">›</button></div>
-  <div id="film" tabindex="0" aria-label="遊戲畫面">
-    <figure><img src="img/drone.webp" alt="機械手掌射出紫色光球攻擊無人機" loading="lazy"><figcaption><b>掌心砲</b>無人機會瞄準並攻擊玩家。把它擊落，會掉出能量碎片或生命補給球。</figcaption></figure>
-    <figure><img src="img/torch.webp" alt="手電筒照亮黑暗的樓梯" loading="lazy"><figcaption><b>手電筒</b>照亮看不見的角落。使用工具會消耗能量，被攻擊則損失生命值。</figcaption></figure>
-    <figure><img src="img/station.webp" alt="昏暗的地鐵站，有販賣機、路燈與樓梯" loading="lazy"><figcaption><b>探索車站</b>從腕部介面切換工具，查看地圖掌握位置，與場景中的物件互動。</figcaption></figure>
-    <figure><img src="img/c5.webp" alt="舉起搶來的武器，對抗湧入的無人機" loading="lazy"><figcaption><b>逃出站區</b>擊敗重裝守衛、部署爆破物、守住 20 秒，再從炸開的通道撤離。</figcaption></figure>
-  </div>
-</section>
+
 
 <style>
 #bugs{background:#fff}
