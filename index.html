@@ -49,9 +49,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #tale{position:absolute;color:#fff;opacity:0;visibility:hidden;transition:opacity .35s}#tale.on{opacity:1;visibility:visible}
 #tale h2{font-size:clamp(32px,4.4vw,68px);color:var(--y)}#tale p{margin-top:.7em;font-size:clamp(17px,1.35vw,21px);line-height:1.7;max-width:26em}
 #tale dl{display:flex;flex-wrap:wrap;gap:10px 30px;margin:18px 0 0}#tale dt{font-size:14px;color:#c9cad1}#tale dd{margin:0;font:900 clamp(26px,2.6vw,40px)/1.2 var(--serif)}
-#line{position:relative;display:flex;justify-content:space-between;max-width:430px;margin-top:clamp(18px,4vh,44px)}#line::before{content:"";position:absolute;left:22px;right:22px;top:19px;height:8px;background:#3a3b43}#line i{position:absolute;left:22px;right:22px;top:19px;height:8px;background:var(--c);transform:scaleX(0);transform-origin:0 0}
-#snd{margin-top:18px;min-height:44px;padding:0 18px;border:2px solid #fff;color:#fff;font-weight:700}#line b{position:relative;width:44px;height:44px;display:grid;place-items:center}#line b::before{content:"";width:22px;height:22px;border-radius:50%;background:var(--k);border:5px solid #77787f}
-#line b.past::before{border-color:var(--c);background:var(--c)}#line b.now::before{width:34px;height:34px;background:#fff;border:8px solid var(--c)}
+#line{position:relative;display:flex;justify-content:space-between;max-width:430px;margin-top:clamp(18px,4vh,44px)}#line::before{content:"";position:absolute;left:22px;right:22px;top:18px;height:8px;background:#3a3b43}#line i{position:absolute;left:22px;right:22px;top:18px;height:8px;background:var(--c);transform:scaleX(0);transform-origin:0 0}
+#snd{margin-top:18px;min-height:44px;padding:0 18px;border:2px solid #fff;color:#fff;font-weight:700}#line button{position:relative;width:44px;height:44px;display:grid;place-items:center}#line button:hover::before{border-color:var(--c)}#line button::before{content:"";box-sizing:content-box;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:50%;background:var(--k);border:5px solid #77787f}
+#line button.past::before{border-color:var(--c);background:var(--c)}#line button.now::before{width:34px;height:34px;background:#fff;border:8px solid var(--c)}
 #demoStick i{position:absolute;left:50%;top:50%;border-radius:50%;background:radial-gradient(circle at 38% 32%,#5a5b63,#141416 62%);box-shadow:0 6px 10px #000a}
 @media (max-width:820px),(max-aspect-ratio:1/1){#tale p{margin-top:.4em;line-height:1.55}#tale dl{margin-top:10px;gap:6px 22px}#line{margin-top:12px}}
 </style>
@@ -67,7 +67,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   </div>
   <div id="dark"></div>
   <div id="head"><div id="strap"></div><div id="rim"></div><div id="world"><video id="play" src="video/play.mp4" poster="img/play.webp" muted loop playsinline preload="auto" aria-label="實際遊玩影片"></video></div></div>
-  <div id="tale"><div id="taleT" aria-live="polite"></div><div id="line" aria-hidden="true"></div><button id="snd">開聲音</button></div>
+  <div id="tale"><div id="taleT" aria-live="polite"></div><div id="line" role="group" aria-label="跳到影片片段"></div><button id="snd">開聲音</button></div>
 </div>
 </section>
 
@@ -305,6 +305,6 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 <script src="lib/three.min.js"></script>
 <script src="game.js?v=5"></script>
-<script src="main.js?v=5"></script>
+<script src="main.js?v=6"></script>
 </body>
 </html>

@@ -42,7 +42,7 @@
   const visor = (x, y, w, h, k) => { const r = Math.min(w, h) * .3 * k, n = w * .11 * k, d = h * .24 * k, c = x + w / 2, b = y + h, q = v => v.toFixed(1); return `path("M${q(x + r)} ${q(y)}H${q(x + w - r)}Q${q(x + w)} ${q(y)} ${q(x + w)} ${q(y + r)}V${q(b - r)}Q${q(x + w)} ${q(b)} ${q(x + w - r)} ${q(b)}H${q(c + n * 1.5)}Q${q(c + n * .7)} ${q(b)} ${q(c + n * .45)} ${q(b - d * .6)}Q${q(c)} ${q(b - d * 1.35)} ${q(c - n * .45)} ${q(b - d * .6)}Q${q(c - n * .7)} ${q(b)} ${q(c - n * 1.5)} ${q(b)}H${q(x + r)}Q${q(x)} ${q(b)} ${q(x)} ${q(b - r)}V${q(y + r)}Q${q(x)} ${q(y)} ${q(x + r)} ${q(y)}Z")`; };
   // 影片直接播放，說明跟著影片時間換：[開始秒數, 標題, 說明]
   const TALE = [[0, '停電的隧道', '沿著軌道往前走，羅盤會標出方向。黑暗裡，無人機正朝你飛來。'], [11, '掌心砲', '按住蓄力，放開發射。每一發都消耗能量，擊落無人機可以撿補給。'], [36, '通風管', '爬上樓梯，打開手電筒，從狹窄的管道鑽進下一區。'], [67, '重裝守衛', 'WARDEN II，血量 300。它會開火，也得換彈，換彈就是反擊的機會。'], [122, '搶下武器', '守衛倒下，撿走它的原型武裝，再到牆邊部署爆破物。'], [132, '守住 20 秒', '大量無人機湧進來。用搶來的武器撐到倒數結束。'], [152, '撤離成功', '牆被炸開，衝進光束區域離開。這一場的成績：', [['評價', 'A'], ['時間', '02:53'], ['擊落無人機', '25'], ['死亡', '0']]]];
-  $('line').innerHTML = '<i></i>' + '<b></b>'.repeat(TALE.length); const fill = $('line').firstChild, dots = $$('b', $('line'));
+  $('line').innerHTML = '<i></i>' + TALE.map(t => `<button aria-label="跳到：${t[1]}"></button>`).join(''); const fill = $('line').firstChild, dots = $$('button', $('line'));
   const LEAD = .7, vid = $('play'), snd = $('snd'); let stop = -1, onStage = true, on = false;
   const label = () => { snd.textContent = vid.muted ? '開聲音' : '關聲音'; };
   // 瀏覽器規定要先點過畫面才能出聲；被擋下來就先靜音播
@@ -50,8 +50,10 @@
   const sound = v => { vid.muted = !v; label(); play(); };
   vid.muted = true; if (!still.matches) play();
   world.onclick = snd.onclick = () => sound(vid.muted);
-  function station() { const t = vid.currentTime; let i = TALE.length - 1; while (i && t < TALE[i][0]) i--; const a = TALE[i][0], b = i < TALE.length - 1 ? TALE[i + 1][0] : 1e9; fill.style.transform = `scaleX(${clamp((i + (t - a) / (b - a)) / (TALE.length - 1))})`; if (i === stop) return; stop = i; const [, h, p, d] = TALE[i]; $('taleT').innerHTML = `<h2>${h}</h2><p>${p}</p>` + (d ? '<dl>' + d.map(x => `<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('') + '</dl>' : ''); dots.forEach((x, n) => { x.className = n === i ? 'now' : n < i ? 'past' : ''; }); }
-  vid.addEventListener('timeupdate', station); station();
+  function station() { const t = vid.currentTime; let i = TALE.length - 1; while (i && t < TALE[i][0]) i--; const a = TALE[i][0], b = i < TALE.length - 1 ? TALE[i + 1][0] : 1e9; fill.style.transform = `scaleX(${clamp((i + (t - a) / (b - a)) / (TALE.length - 1))})`; if (i === stop) return; stop = i; const [, h, p, d] = TALE[i]; $('taleT').innerHTML = `<h2>${h}</h2><p>${p}</p>` + (d ? '<dl>' + d.map(x => `<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('') + '</dl>' : ''); dots.forEach((x, n) => { x.className = n === i ? 'now' : n < i ? 'past' : ''; x.setAttribute('aria-current', n === i); }); }
+  // 點節點跳到那一段；同一段再點一次就從頭看
+  dots.forEach((b, n) => { b.onclick = () => { vid.currentTime = TALE[n][0] + .05; station(); play(); }; });
+  ['timeupdate', 'seeking'].forEach(e => vid.addEventListener(e, station)); station();
   new IntersectionObserver(e => { onStage = e[0].intersectionRatio > .15; if (!onStage) vid.pause(); else if (!still.matches || !vid.muted) play(); }, { threshold: [0, .15, .2] }).observe(pin);
   document.addEventListener('visibilitychange', () => { if (document.hidden) vid.pause(); else if (!still.matches || !vid.muted) play(); });
   // 尺寸只在版面改變時量一次；捲動時只動 transform，平板才跟得上
