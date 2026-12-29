@@ -5,7 +5,7 @@
   const smooth = () => still.matches ? 'auto' : 'smooth';
 
   // 集章
-  const MARK = [['game', '站', '完成任務', 'stage'], ['env', '環', '轉動手機', 'room'], ['kit', '材', '切換圖層', 'kit'], ['pad', '操', '操作手把', 'pad'], ['build', '組', '組裝手把', 'build'], ['bug', '修', '排除問題', 'bugs']], KEY = 'vr-ticket';
+  const MARK = [['game', '站', '戴上頭盔', 'stage'], ['env', '環', '轉動手機', 'room'], ['kit', '材', '切換圖層', 'kit'], ['pad', '操', '操作手把', 'pad'], ['build', '組', '組裝手把', 'build'], ['bug', '修', '排除問題', 'bugs']], KEY = 'vr-ticket';
   let got = {}, holder = ''; try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); got = o.got || {}; holder = String(o.name || '').slice(0, 10); } catch (_) { }
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ got, name: holder })); } catch (_) { } }; let passT = 0;
   const stamp = window.stamp = id => { if (got[id]) return; got[id] = 1; keep(); ticket(); const m = MARK.find(x => x[0] === id), n = Object.keys(got).length; $('passMsg').textContent = n === MARK.length ? '集滿了，去領車票' : `蓋章：${m[2]}`; $('pass').classList.add('pop'); clearTimeout(passT); passT = setTimeout(() => { $('pass').classList.remove('pop'); $('passMsg').textContent = '我的車票'; }, 2600); };
@@ -40,34 +40,35 @@
   const stage = $('stage'), pin = $('pin'), world = $('world'), rim = $('rim'), head = $('head'), slot = $('slot'), dark = $('dark'), tale = $('tale'); let shown = -1;
   // 頭盔鏡片外形：圓角矩形加上鼻樑凹口
   const visor = (x, y, w, h, k) => { const r = Math.min(w, h) * .3 * k, n = w * .11 * k, d = h * .24 * k, c = x + w / 2, b = y + h, q = v => v.toFixed(1); return `path("M${q(x + r)} ${q(y)}H${q(x + w - r)}Q${q(x + w)} ${q(y)} ${q(x + w)} ${q(y + r)}V${q(b - r)}Q${q(x + w)} ${q(b)} ${q(x + w - r)} ${q(b)}H${q(c + n * 1.5)}Q${q(c + n * .7)} ${q(b)} ${q(c + n * .45)} ${q(b - d * .6)}Q${q(c)} ${q(b - d * 1.35)} ${q(c - n * .45)} ${q(b - d * .6)}Q${q(c - n * .7)} ${q(b)} ${q(c - n * 1.5)} ${q(b)}H${q(x + r)}Q${q(x)} ${q(b)} ${q(x)} ${q(b - r)}V${q(y + r)}Q${q(x)} ${q(y)} ${q(x + r)} ${q(y)}Z")`; };
-  // 六個任務站：畫面取自實際遊玩影片
-  const TALE = [['停電的隧道', '沿著軌道往前走，羅盤會標出方向。黑暗裡，無人機正朝你飛來。'], ['掌心砲', '按住蓄力，放開發射。每一發都消耗能量，擊落無人機可以撿補給。'], ['重裝守衛', 'WARDEN II，血量 300。它會開火，也得換彈，換彈就是反擊的機會。'], ['搶下武器', '守衛倒下，撿走它的原型武裝，再到牆邊部署爆破物。'], ['守住 20 秒', '大量無人機湧進來。用搶來的武器撐到倒數結束。'], ['撤離成功', '牆被炸開，衝進光束區域離開。這是下面那支影片的成績：', [['評價', 'A'], ['時間', '02:53'], ['擊落無人機', '25'], ['死亡', '0']]]];
-  const vids = TALE.map((_, i) => { const v = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'none'; v.poster = `img/c${i + 1}.webp`; v.src = `video/c${i + 1}.mp4`; world.append(v); return v; });
-  $('line').innerHTML = '<i></i>' + TALE.map((t, i) => `<button aria-label="第 ${i + 1} 站：${t[0]}"></button>`).join(''); const fill = $('line').firstChild, dots = $$('button', $('line'));
-  const LEAD = .7, STEP = .5, toStop = i => scrollTo({ top: stage.offsetTop + pin.clientHeight * (LEAD + STEP * (i + .5)), behavior: smooth() });
-  dots.forEach((b, i) => { b.onclick = () => toStop(i); });
-  let clip = -1, stop = -2, onStage = true; const play = v => { if (!still.matches && onStage) v.play().catch(() => { }); };
-  // 新影片真的開始播才換上去，中間不會閃黑或停格
-  function show(i) { if (i === clip) return; clip = i; const v = vids[i], swap = () => { if (clip !== i) return; vids.forEach((x, n) => { x.classList.toggle('on', n === i); if (n !== i) x.pause(); }); }; v.preload = 'auto'; if (still.matches || !onStage) return swap(); const t = setTimeout(swap, 500); v.play().then(() => { clearTimeout(t); swap(); }, () => { clearTimeout(t); swap(); }); }
-  const warm = i => { const v = vids[i]; if (!v) return; const go = () => warm(i + 1); if (v.readyState > 3) return go(); v.addEventListener('canplaythrough', go, { once: true }); v.preload = 'auto'; }; addEventListener('load', () => setTimeout(warm, 800, 0));
-  function station(i) { if (i === stop) return; stop = i; show(i < 0 ? 2 : i); tale.classList.toggle('on', i >= 0); if (i < 0) return; const [t, p, d] = TALE[i]; $('taleT').innerHTML = `<h2>${t}</h2><p>${p}</p>` + (d ? '<dl>' + d.map(x => `<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('') + '</dl>' : ''); dots.forEach((b, n) => { b.setAttribute('aria-current', n === i); b.classList.toggle('past', n < i); }); if (i === TALE.length - 1) stamp('game'); }
-  world.onclick = () => { const v = vids[clip]; if (v) v.paused ? v.play().catch(() => { }) : v.pause(); };
-  new IntersectionObserver(e => { onStage = e[0].isIntersecting; const v = vids[clip]; if (v) onStage ? play(v) : v.pause(); }).observe(pin);
+  // 影片直接播放，說明跟著影片時間換：[開始秒數, 標題, 說明]
+  const TALE = [[0, '停電的隧道', '沿著軌道往前走，羅盤會標出方向。黑暗裡，無人機正朝你飛來。'], [11, '掌心砲', '按住蓄力，放開發射。每一發都消耗能量，擊落無人機可以撿補給。'], [36, '通風管', '爬上樓梯，打開手電筒，從狹窄的管道鑽進下一區。'], [67, '重裝守衛', 'WARDEN II，血量 300。它會開火，也得換彈，換彈就是反擊的機會。'], [122, '搶下武器', '守衛倒下，撿走它的原型武裝，再到牆邊部署爆破物。'], [132, '守住 20 秒', '大量無人機湧進來。用搶來的武器撐到倒數結束。'], [152, '撤離成功', '牆被炸開，衝進光束區域離開。這一場的成績：', [['評價', 'A'], ['時間', '02:53'], ['擊落無人機', '25'], ['死亡', '0']]]];
+  $('line').innerHTML = '<i></i>' + '<b></b>'.repeat(TALE.length); const fill = $('line').firstChild, dots = $$('b', $('line'));
+  const LEAD = .7, vid = $('play'), snd = $('snd'); let stop = -1, onStage = true, on = false;
+  const label = () => { snd.textContent = vid.muted ? '開聲音' : '關聲音'; };
+  // 瀏覽器規定要先點過畫面才能出聲；被擋下來就先靜音播
+  const play = () => { if (onStage && !document.hidden) vid.play().catch(() => { if (!vid.muted) { vid.muted = true; label(); vid.play().catch(() => { }); } }); };
+  const sound = v => { vid.muted = !v; label(); play(); };
+  vid.muted = true; if (!still.matches) play();
+  world.onclick = snd.onclick = () => sound(vid.muted);
+  function station() { const t = vid.currentTime; let i = TALE.length - 1; while (i && t < TALE[i][0]) i--; const a = TALE[i][0], b = i < TALE.length - 1 ? TALE[i + 1][0] : 1e9; fill.style.transform = `scaleX(${clamp((i + (t - a) / (b - a)) / (TALE.length - 1))})`; if (i === stop) return; stop = i; const [, h, p, d] = TALE[i]; $('taleT').innerHTML = `<h2>${h}</h2><p>${p}</p>` + (d ? '<dl>' + d.map(x => `<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('') + '</dl>' : ''); dots.forEach((x, n) => { x.className = n === i ? 'now' : n < i ? 'past' : ''; }); }
+  vid.addEventListener('timeupdate', station); station();
+  new IntersectionObserver(e => { onStage = e[0].intersectionRatio > .15; if (!onStage) vid.pause(); else if (!still.matches || !vid.muted) play(); }, { threshold: [0, .15, .2] }).observe(pin);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) vid.pause(); else if (!still.matches || !vid.muted) play(); });
   // 尺寸只在版面改變時量一次；捲動時只動 transform，平板才跟得上
   let M = null; function measure() {
-    const H = pin.clientHeight, W = pin.clientWidth, tall = W <= 820 || W <= H, G0 = Math.max(W * .05, 18), pad = Math.min(26, W * .035), P = pin.getBoundingClientRect(), s = slot.getBoundingClientRect(); stage.classList.toggle('tall', tall);
+    const H = $('home').clientHeight, W = pin.clientWidth, tall = W <= 820 || W <= H, G0 = Math.max(W * .05, 18), pad = Math.min(26, W * .035), P = pin.getBoundingClientRect(), s = slot.getBoundingClientRect(); stage.classList.toggle('tall', tall);
     const w = tall ? Math.min(W - G0 * 2, H * .54) : Math.min(W * .55, H * .86), h = Math.min(w * 1.02, H * (tall ? .54 : .88)), k0 = Math.min((s.width - pad * 2) / w, (s.height - pad * 2) / h);
     head.style.width = w + pad * 2 + 'px'; head.style.height = h + pad * 2 + 'px'; world.style.cssText = `left:${pad}px;top:${pad}px;width:${w}px;height:${h}px;clip-path:${visor(0, 0, w, h, .85)}`; rim.style.clipPath = visor(0, 0, w + pad * 2, h + pad * 2, .85); head.style.visibility = 'visible';
-    const cx1 = tall ? W / 2 : W - G0 - w / 2, cy1 = tall ? G0 + h / 2 : H / 2; tale.style.cssText = tall ? `left:${G0}px;right:${G0}px;top:${cy1 + h / 2 + H * .03}px` : `left:${G0}px;width:${W - w - G0 * 3}px;top:50%;transform:translateY(-50%)`;
+    const cx1 = tall ? W / 2 : W - G0 - w / 2, cy1 = tall ? G0 + h / 2 : H / 2; tale.style.cssText = tall ? `left:${G0}px;right:${G0}px;top:${cy1 + h / 2 + H * .03}px` : `left:${G0}px;width:${W - w - G0 * 3}px;top:${H / 2}px;transform:translateY(-50%)`;
     M = { H, top: stage.offsetTop, w: w + pad * 2, h: h + pad * 2, k0, cx0: s.left - P.left + s.width / 2, cy0: s.top - P.top + s.height / 2, cx1, cy1, R: Math.hypot(W, H) * 1.05 / 300 };
   }
   function poster(force) {
-    if (force || !M) measure(); const y = (scrollY - M.top) / M.H; if (!force && y === shown) return; shown = y; if (!force && y > 6) return;
+    if (force || !M) measure(); const y = (scrollY - M.top) / M.H; if (!force && y === shown) return; shown = y; if (!force && y > 3) return;
     const p = ease(clamp(y / LEAD)), cx = mix(M.cx0, M.cx1, p), cy = mix(M.cy0, M.cy1, p), k = mix(M.k0, 1, p); head.style.transform = `translate3d(${cx - M.w * k / 2}px,${cy - M.h * k / 2}px,0) scale(${k})`; dark.style.transform = `translate3d(${cx}px,${cy}px,0) scale(${p * M.R})`;
-    const f = (y - LEAD) / STEP; fill.style.transform = `scaleX(${clamp((f - .5) / (TALE.length - 1))})`; $('go').style.pointerEvents = p > .3 ? 'none' : ''; station(f < -.08 ? -1 : Math.min(TALE.length - 1, Math.max(0, Math.floor(f))));
+    $('go').style.pointerEvents = p > .3 ? 'none' : ''; const now = y > LEAD * .92; if (now !== on) { on = now; tale.classList.toggle('on', on); if (on) stamp('game'); }
   }
   document.fonts && document.fonts.ready.then(() => { fitTitle(); poster(true); });
-  $('go').onclick = () => toStop(0);
+  $('go').onclick = () => { vid.currentTime = 0; sound(true); scrollTo({ top: stage.offsetTop + M.H * (LEAD + .1), behavior: smooth() }); };
   $('top').onclick = () => scrollTo({ top: 0, behavior: smooth() });
 
   // 搖桿
