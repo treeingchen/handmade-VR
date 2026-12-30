@@ -77,6 +77,13 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 </section>
 
 <style>
+#how{background:var(--c);color:var(--k)}
+#how .duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);margin-top:clamp(24px,4vw,48px)}
+#how h3{font-size:clamp(24px,2.4vw,34px)}#how .pic{position:relative;margin:18px 0 22px}#how .pic img{display:block;width:100%;aspect-ratio:1/1;object-fit:contain}#how .duo div+div .pic img,#how .pic.scr img{object-fit:cover}
+#how .pic b,#how li::before{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--y);color:var(--k);font:900 18px/1 var(--sans);box-shadow:0 0 0 3px var(--k)}#how .pic b{position:absolute;translate:-50% -50%}
+#how ol{list-style:none;margin:0;padding:0;counter-reset:n}#how li{counter-increment:n;display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;padding:11px 3px;line-height:1.6}#how li::before{content:counter(n)}#how li strong{display:block;font-size:19px}
+#rest{margin-top:clamp(28px,4vw,48px);padding:16px 20px;background:var(--k);color:#fff;line-height:1.7}
+@media (max-width:760px){#how .duo{grid-template-columns:minmax(0,1fr)}#how .pic b{width:26px;height:26px;font-size:15px}}
 #why{background:var(--y);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(28px,6vw,96px);align-items:end}
 #why h2{font-size:clamp(36px,5vw,72px);line-height:1.2}#why h2 span{display:inline-block}
 #why p+p{margin-top:1em}
@@ -103,6 +110,15 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .cube div{position:absolute;left:-150px;top:-150px;width:300px;height:300px;backface-visibility:hidden}
 .cube s{position:absolute;transform-style:preserve-3d}
 </style>
+<section id="how" class="band">
+  <h2>怎麼玩</h2>
+  <div class="duo">
+    <div><h3>手上的按鍵</h3><div class="pic"><img src="img/ctrl.webp" alt="自製手把，標出兩顆按鈕和搖桿的位置" loading="lazy"><b aria-hidden="true" style="left:17%;top:41%">1</b><b aria-hidden="true" style="left:37%;top:43%">2</b><b aria-hidden="true" style="left:56%;top:68%">3</b></div><ol><li><div><strong>按鈕一：手電筒</strong>按一下打開，再按一下關掉。</div></li><li><div><strong>按鈕二：掌心砲</strong>按住蓄力，放開發射。</div></li><li><div><strong>搖桿：走路</strong>往前後左右推，角色就跟著走。想看別的方向，直接轉頭。</div></li></ol></div>
+    <div><h3>眼前的畫面</h3><div class="pic scr"><img src="img/hud.webp" alt="遊戲畫面，標出任務提示、羅盤、生命值和能量的位置" loading="lazy"><b aria-hidden="true" style="left:9%;top:22%">1</b><b aria-hidden="true" style="left:79%;top:35%">2</b><b aria-hidden="true" style="left:30%;top:59%">3</b><b aria-hidden="true" style="left:68%;top:68%">4</b></div><ol><li><div><strong>任務提示</strong>不知道要做什麼，就看這裡。</div></li><li><div><strong>羅盤</strong>顯示你正面對的方向。</div></li><li><div><strong>HP 生命值</strong>被攻擊會減少。擊落綠色血條的無人機，可以拿到補血的球。</div></li><li><div><strong>能量</strong>手電筒和掌心砲都會用到，別一次用完。</div></li></ol></div>
+  </div>
+  <p id="rest">玩的時候先站穩或坐好。覺得頭暈就閉上眼睛，拿下頭盔休息。</p>
+</section>
+
 <section id="why" class="band">
   <h2><span>高階 VR 太貴，</span><span>手機 VR 又少了手感</span></h2>
   <div><p>高階設備的價格把多數學生擋在門外。手機 VR 便宜又普及，卻長年只能靠凝視或觸控操作，沒有握在手上的真實感。</p><p>所以我們把 Unity 遊戲引擎和 ESP32 微處理器接在一起，自製藍牙手把，想證明低成本的設備也能做出互動性高的沉浸式遊戲。</p></div>
