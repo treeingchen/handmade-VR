@@ -25,7 +25,7 @@
 
   // 組裝手把
   const tray = $$('#tray button'), said = t => { $('buildT').textContent = t; }; let done = 0;
-  const NOTE = { esp: 'ESP32 就定位，它負責讀訊號和藍牙', btnA: '按鈕一：切換手電筒', btnB: '按鈕二：發射掌心砲', joy: '雙軸搖桿：控制前後左右', wire: '電線接好了' };
+  const NOTE = { esp: 'ESP32 就定位，它負責讀訊號和藍牙', btnA: '按鈕一：切換功能', btnB: '按鈕二：使用功能', joy: '雙軸搖桿：控制前後左右', wire: '電線接好了' };
   const fix = b => { const id = b.dataset.p; if (id === 'wire' && done < 4) { said('先把四個零件裝上去，再接電線'); b.style.transform = ''; return; } b.style.transform = ''; b.classList.add('used'); b.disabled = true; const s = document.querySelector(`[data-s="${id}"]`); s && s.classList.add('set'); done++; said(NOTE[id]); if (id === 'wire') { $('plate').classList.add('live'); setTimeout(() => said('通電，藍牙連線成功。你組好一支手把了'), 900); stamp('build'); } else if (done === 4) setTimeout(() => said('最後一步：接上電線'), 900); };
   tray.forEach(b => { let o = null, moved = false; b.addEventListener('pointerdown', e => { o = [e.clientX, e.clientY]; moved = false; try { b.setPointerCapture(e.pointerId); } catch (_) { } b.classList.add('hold'); });
     b.addEventListener('pointermove', e => { if (!o) return; const x = e.clientX - o[0], y = e.clientY - o[1]; if (Math.hypot(x, y) > 8) moved = true; b.style.transform = `translate(${x}px,${y}px) scale(1.1)`; });
@@ -119,8 +119,10 @@
   // 操縱
   const me = $('me'), shot = $('shot'), T = $('padT'); let mx = 0, my = 0, px = 31, py = 140, dir = 0, light = true, st = 0, stickMsg = 0;
   const send = (w, txt) => { const p = $(w); p.classList.remove('run'); void p.getBoundingClientRect(); p.classList.add('run'); T.textContent = txt; setTimeout(() => $('esp').classList.add('on'), 380); setTimeout(() => { $('bt').classList.remove('on'); void $('bt').getBoundingClientRect(); $('bt').classList.add('on'); }, 480); setTimeout(() => $('esp').classList.remove('on'), 800); };
-  $('b1').onclick = () => { stamp('pad'); send('w1', '按鈕訊號進入 ESP32，再由藍牙送到手機：切換手電筒'); setTimeout(() => { light = !light; $('cone').style.display = light ? '' : 'none'; }, 700); };
-  $('b2').onclick = () => { stamp('pad'); send('w2', '按鈕訊號進入 ESP32，再由藍牙送到手機：發射掌心砲'); setTimeout(() => { st = 1; }, 700); };
+  // 兩顆按鈕做三個功能：一切換、二使用
+  const TOOL = ['手電筒', '掌心砲', '雙手光束']; let tool = 0;
+  $('b1').onclick = () => { stamp('pad'); tool = (tool + 1) % 3; send('w1', `按鈕一，切換功能：現在是${TOOL[tool]}`); setTimeout(() => { $('tool').textContent = TOOL[tool]; }, 700); };
+  $('b2').onclick = () => { const n = tool; stamp('pad'); send('w2', `按鈕二，使用功能：${n ? '發射' + TOOL[n] : light ? '關掉手電筒' : '打開手電筒'}`); setTimeout(() => { if (n === 0) { light = !light; $('cone').style.display = light ? '' : 'none'; } else if (n === 1) st = 1; else { $('beam').setAttribute('opacity', 1); setTimeout(() => $('beam').setAttribute('opacity', 0), 700); } }, 700); };
   joystick($('demoStick'), (x, y) => { mx = x; my = y; if (x || y) stamp('pad'); if ((x || y) && performance.now() - stickMsg > 650) { stickMsg = performance.now(); send('w3', `雙軸搖桿讀到左右 ${x.toFixed(2)}、前後 ${(-y).toFixed(2)}：角色跟著移動`); } });
   const pil = [[18.5, 34.5], [44.5, 34.5], [18.5, 78.5], [44.5, 78.5], [18.5, 122.5], [44.5, 122.5]];
   function padTick(dt) { if (mx || my) { px = clamp(px + mx * 46 * dt, 6, 53); py = clamp(py + my * 46 * dt, 7, 153); pil.forEach(([a, b]) => { const dx = px - a, dy = py - b, r = Math.hypot(dx, dy); if (r < 10) { px = a + dx / (r || 1) * 10; py = b + dy / (r || 1) * 10; } }); dir = Math.atan2(mx, -my) * 57.3; } me.setAttribute('transform', `translate(${px} ${py}) rotate(${dir})`); if (st > 0) { st = Math.max(0, st - dt * 1.6); shot.setAttribute('cy', -(1 - st) * 70); shot.setAttribute('opacity', st > 0 ? 1 : 0); } }

@@ -113,8 +113,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <section id="how" class="band">
   <h2>怎麼玩</h2>
   <div class="duo">
-    <div><h3>手上的按鍵</h3><div class="pic"><img src="img/ctrl.webp" alt="自製手把，標出兩顆按鈕和搖桿的位置" loading="lazy"><b aria-hidden="true" style="left:17%;top:41%">1</b><b aria-hidden="true" style="left:37%;top:43%">2</b><b aria-hidden="true" style="left:56%;top:68%">3</b></div><ol><li><div><strong>按鈕一：手電筒</strong>按一下打開，再按一下關掉。</div></li><li><div><strong>按鈕二：掌心砲</strong>按住蓄力，放開發射。</div></li><li><div><strong>搖桿：走路</strong>往前後左右推，角色就跟著走。想看別的方向，直接轉頭。</div></li></ol></div>
-    <div><h3>眼前的畫面</h3><div class="pic scr"><img src="img/hud.webp" alt="遊戲畫面，標出任務提示、羅盤、生命值和能量的位置" loading="lazy"><b aria-hidden="true" style="left:9%;top:22%">1</b><b aria-hidden="true" style="left:79%;top:35%">2</b><b aria-hidden="true" style="left:30%;top:59%">3</b><b aria-hidden="true" style="left:68%;top:68%">4</b></div><ol><li><div><strong>任務提示</strong>不知道要做什麼，就看這裡。</div></li><li><div><strong>羅盤</strong>顯示你正面對的方向。</div></li><li><div><strong>HP 生命值</strong>被攻擊會減少。擊落綠色血條的無人機，可以拿到補血的球。</div></li><li><div><strong>能量</strong>手電筒和掌心砲都會用到，別一次用完。</div></li></ol></div>
+    <div><h3>手上的按鍵</h3><div class="pic"><img src="img/ctrl.webp" alt="自製手把，標出兩顆按鈕和搖桿的位置" loading="lazy"><b aria-hidden="true" style="left:17%;top:41%">1</b><b aria-hidden="true" style="left:37%;top:43%">2</b><b aria-hidden="true" style="left:56%;top:68%">3</b></div><ol><li><div><strong>按鈕一：切換</strong>按一下換一個功能：手電筒、掌心砲、雙手光束。</div></li><li><div><strong>按鈕二：使用</strong>使用現在選到的功能。掌心砲要按住蓄力，放開發射。</div></li><li><div><strong>搖桿：走路</strong>往前後左右推，角色就跟著走。想看別的方向，直接轉頭。</div></li></ol></div>
+    <div><h3>眼前的畫面</h3><div class="pic scr"><img src="img/hud.webp" alt="遊戲畫面，標出任務提示、羅盤、生命值和能量的位置" loading="lazy"><b aria-hidden="true" style="left:9%;top:22%">1</b><b aria-hidden="true" style="left:79%;top:35%">2</b><b aria-hidden="true" style="left:30%;top:59%">3</b><b aria-hidden="true" style="left:68%;top:68%">4</b></div><ol><li><div><strong>任務提示</strong>不知道要做什麼，就看這裡。</div></li><li><div><strong>羅盤</strong>顯示你正面對的方向。</div></li><li><div><strong>HP 生命值</strong>被攻擊會減少。擊落綠色血條的無人機，可以拿到補血的球。</div></li><li><div><strong>能量</strong>每個功能都會用到，別一次用完。</div></li></ol></div>
   </div>
   <p id="rest">玩的時候先站穩或坐好。覺得頭暈就閉上眼睛，拿下頭盔休息。</p>
 </section>
@@ -157,7 +157,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #esp{position:absolute;left:72%;top:33.5%;translate:-50% -50%;width:34%;aspect-ratio:1.5;border:4px solid var(--m);opacity:0}
 #esp.on{opacity:1}
 #scr{background:var(--k);border:8px solid #2c2d33;border-radius:18px;aspect-ratio:9/16;position:relative;overflow:hidden}
-#scr svg{width:100%;height:100%;display:block}
+#tool{position:absolute;left:0;right:0;top:0;padding:6px 2px;background:var(--y);color:var(--k);text-align:center;font-size:15px;line-height:1.4}#scr svg{width:100%;height:100%;display:block}
 #bt{position:absolute;right:31%;top:4%;width:15%;color:var(--c)}
 #bt path{fill:none;stroke:currentColor;stroke-width:7;stroke-linecap:round;opacity:.2}
 #bt.on path{animation:bt .5s}#bt path:nth-child(2){animation-delay:.08s!important}#bt path:nth-child(3){animation-delay:.16s!important}
@@ -165,13 +165,13 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #padT{margin-top:14px;font-weight:700;min-height:3.5em}
 </style>
   <article class="stop"><i class="node"></i>
-    <div class="txt"><h3>操縱</h3><b>ESP32 微處理器</b><p>一開始手機端還沒完成，我們直接在電腦上用鍵盤滑鼠測試。</p><p>後來運用多元選修課學到的 ESP32，接上按鈕和雙軸搖桿模組，透過藍牙把訊號傳進遊戲。電路先裝在底板上測試，再參考市售控制器，用輕黏土做出能單手握持的初版。</p></div>
+    <div class="txt"><h3>操縱</h3><b>ESP32 微處理器</b><p>一開始手機端還沒完成，我們直接在電腦上用鍵盤滑鼠測試。</p><p>後來運用多元選修課學到的 ESP32，接上按鈕和雙軸搖桿模組，透過藍牙把訊號傳進遊戲。電路先裝在底板上測試，再參考市售控制器，用輕黏土做出能單手握持的初版。</p><p>手把只有兩顆按鈕，卻要做到三個功能，所以我們讓按鈕一負責切換、按鈕二負責使用。</p></div>
     <div class="see"><div id="pad"><div id="board"><img src="img/ctrl.webp" alt="裝在黑色底板上的自製手把，有兩顆按鈕、搖桿和 ESP32 開發板" loading="lazy">
       <svg viewBox="0 0 1357 1341" aria-hidden="true"><path id="w1" d="M350 590C380 470 400 390 470 390 600 390 760 430 870 420"/><path id="w2" d="M470 640C440 540 430 480 520 400 640 300 900 240 1090 270 1230 300 1180 390 1000 395L870 430"/><path id="w3" d="M620 950C780 860 800 740 760 690 600 620 480 470 500 290 560 230 740 230 810 410"/></svg>
-      <div id="esp"></div><button class="hot" id="b1" style="left:25.4%;top:47%" aria-label="按鈕一：手電筒"></button><button class="hot" id="b2" style="left:34%;top:52%" aria-label="按鈕二：掌心砲"></button><button class="hot" id="demoStick" aria-label="搖桿：拖曳移動角色"><i></i></button></div>
-      <div id="scr"><svg viewBox="0 0 90 160"><path d="M0 0H90V160H0Z" fill="#17181c"/><path d="M62 0H90V160H62Z" fill="#26272d"/><path d="M70 0V160M82 0V160" stroke="#55565e" stroke-width="2"/><path d="M59 0H62V160H59Z" fill="#ffe100"/><g fill="#55565e"><path d="M14 30h9v9h-9zM40 30h9v9h-9zM14 74h9v9h-9zM40 74h9v9h-9zM14 118h9v9h-9zM40 118h9v9h-9z"/></g><g id="me"><path id="cone" d="M0 0L-16-38A42 42 0 0 1 16-38Z" fill="#ffe100" opacity=".45"/><circle id="shot" r="5" fill="#e23bf0" opacity="0"/><circle r="5" fill="#12a5d1" stroke="#fff" stroke-width="1.5"/></g></svg></div>
+      <div id="esp"></div><button class="hot" id="b1" style="left:25.4%;top:47%" aria-label="按鈕一：切換功能"></button><button class="hot" id="b2" style="left:34%;top:52%" aria-label="按鈕二：使用功能"></button><button class="hot" id="demoStick" aria-label="搖桿：拖曳移動角色"><i></i></button></div>
+      <div id="scr"><b id="tool">手電筒</b><svg viewBox="0 0 90 160"><path d="M0 0H90V160H0Z" fill="#17181c"/><path d="M62 0H90V160H62Z" fill="#26272d"/><path d="M70 0V160M82 0V160" stroke="#55565e" stroke-width="2"/><path d="M59 0H62V160H59Z" fill="#ffe100"/><g fill="#55565e"><path d="M14 30h9v9h-9zM40 30h9v9h-9zM14 74h9v9h-9zM40 74h9v9h-9zM14 118h9v9h-9zM40 118h9v9h-9z"/></g><g id="me"><path id="cone" d="M0 0L-16-38A42 42 0 0 1 16-38Z" fill="#ffe100" opacity=".45"/><path id="beam" d="M0-4V-120" stroke="#e23bf0" stroke-width="7" stroke-linecap="round" opacity="0"/><circle id="shot" r="5" fill="#e23bf0" opacity="0"/><circle r="5" fill="#12a5d1" stroke="#fff" stroke-width="1.5"/></g></svg></div>
       <svg id="bt" viewBox="0 0 60 60" aria-hidden="true"><path d="M14 40A12 12 0 0 1 14 20" transform="matrix(-1 0 0 1 32 0)"/><path d="M14 48A22 22 0 0 1 14 12" transform="matrix(-1 0 0 1 42 0)"/><path d="M14 56A32 32 0 0 1 14 4" transform="matrix(-1 0 0 1 54 0)"/></svg>
-    </div><p id="padT" aria-live="polite">按按鈕、拖搖桿，看訊號從手把一路跑到手機</p></div>
+    </div><p id="padT" aria-live="polite">按鈕一換功能，按鈕二使用，搖桿可以拖</p></div>
   </article>
 
 <style>
@@ -321,6 +321,6 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 <script src="lib/three.min.js"></script>
 <script src="game.js?v=5"></script>
-<script src="main.js?v=6"></script>
+<script src="main.js?v=7"></script>
 </body>
 </html>
