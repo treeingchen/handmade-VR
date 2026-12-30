@@ -119,10 +119,22 @@
   // 操縱
   const me = $('me'), shot = $('shot'), T = $('padT'); let mx = 0, my = 0, px = 31, py = 140, dir = 0, light = true, st = 0, stickMsg = 0;
   const send = (w, txt) => { const p = $(w); p.classList.remove('run'); void p.getBoundingClientRect(); p.classList.add('run'); T.textContent = txt; setTimeout(() => $('esp').classList.add('on'), 380); setTimeout(() => { $('bt').classList.remove('on'); void $('bt').getBoundingClientRect(); $('bt').classList.add('on'); }, 480); setTimeout(() => $('esp').classList.remove('on'), 800); };
-  // 兩顆按鈕做三個功能：一切換、二使用
-  const TOOL = ['手電筒', '掌心砲', '雙手光束']; let tool = 0;
-  $('b1').onclick = () => { stamp('pad'); tool = (tool + 1) % 3; send('w1', `按鈕一，切換功能：現在是${TOOL[tool]}`); setTimeout(() => { $('tool').textContent = TOOL[tool]; }, 700); };
-  $('b2').onclick = () => { const n = tool; stamp('pad'); send('w2', `按鈕二，使用功能：${n ? '發射' + TOOL[n] : light ? '關掉手電筒' : '打開手電筒'}`); setTimeout(() => { if (n === 0) { light = !light; $('cone').style.display = light ? '' : 'none'; } else if (n === 1) st = 1; else { $('beam').setAttribute('opacity', 1); setTimeout(() => $('beam').setAttribute('opacity', 0), 700); } }, 700); };
+  // 兩顆按鈕做三個功能：一切換、二使用；第一個功能再分短按（手電筒）和長按（掌心砲）
+  const TOOL = ['手電筒／掌心砲', '雙手砲', '終端機'], b2 = $('b2'); let tool = 0, holdT = 0, charged = false;
+  const term = v => $('term').classList.toggle('on', v), later = f => setTimeout(f, 700);
+  $('b1').onclick = () => { stamp('pad'); const n = tool = (tool + 1) % 3; send('w1', `按鈕一，切換功能：現在是${TOOL[n]}`); later(() => { $('tool').textContent = TOOL[n]; term(false); }); };
+  const use = long => {
+    const n = tool; stamp('pad');
+    if (n === 0 && long) { send('w2', '長按按鈕二再放開：發射掌心砲'); later(() => { st = 1; }); }
+    else if (n === 0) { send('w2', `短按按鈕二：${light ? '關掉' : '打開'}手電筒`); later(() => { light = !light; $('cone').style.display = light ? '' : 'none'; }); }
+    else if (n === 1) { send('w2', '按鈕二：發射雙手砲'); later(() => { $('beam').setAttribute('opacity', 1); later(() => $('beam').setAttribute('opacity', 0)); }); }
+    else { const open = !$('term').classList.contains('on'); send('w2', `按鈕二：${open ? '打開' : '關閉'}終端機`); later(() => { if (tool === 2) term(open); }); }
+  };
+  b2.onpointerdown = () => { charged = fired = false; clearTimeout(holdT); if (tool === 0) holdT = setTimeout(() => { charged = true; b2.classList.add('dn'); T.textContent = '蓄力中，放開就發射'; }, 350); };
+  b2.onpointerleave = b2.onpointercancel = () => { clearTimeout(holdT); b2.classList.remove('dn'); if (charged) T.textContent = '沒有發射，再按一次'; charged = false; };
+  // 長按在放開的當下就發射；有些手機長按後不會送出 click
+  let fired = false; b2.onpointerup = () => { clearTimeout(holdT); b2.classList.remove('dn'); if (charged) { charged = false; fired = true; use(true); } }; b2.oncontextmenu = e => e.preventDefault();
+  b2.onclick = () => { if (fired) { fired = false; return; } use(false); };
   joystick($('demoStick'), (x, y) => { mx = x; my = y; if (x || y) stamp('pad'); if ((x || y) && performance.now() - stickMsg > 650) { stickMsg = performance.now(); send('w3', `雙軸搖桿讀到左右 ${x.toFixed(2)}、前後 ${(-y).toFixed(2)}：角色跟著移動`); } });
   const pil = [[18.5, 34.5], [44.5, 34.5], [18.5, 78.5], [44.5, 78.5], [18.5, 122.5], [44.5, 122.5]];
   function padTick(dt) { if (mx || my) { px = clamp(px + mx * 46 * dt, 6, 53); py = clamp(py + my * 46 * dt, 7, 153); pil.forEach(([a, b]) => { const dx = px - a, dy = py - b, r = Math.hypot(dx, dy); if (r < 10) { px = a + dx / (r || 1) * 10; py = b + dy / (r || 1) * 10; } }); dir = Math.atan2(mx, -my) * 57.3; } me.setAttribute('transform', `translate(${px} ${py}) rotate(${dir})`); if (st > 0) { st = Math.max(0, st - dt * 1.6); shot.setAttribute('cy', -(1 - st) * 70); shot.setAttribute('opacity', st > 0 ? 1 : 0); } }

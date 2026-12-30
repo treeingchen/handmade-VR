@@ -82,6 +82,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #how h3{font-size:clamp(24px,2.4vw,34px)}#how .pic{position:relative;margin:18px 0 22px}#how .pic img{display:block;width:100%;aspect-ratio:1/1;object-fit:contain}#how .duo div+div .pic img,#how .pic.scr img{object-fit:cover}
 #how .pic b,#how li::before{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--y);color:var(--k);font:900 18px/1 var(--sans);box-shadow:0 0 0 3px var(--k)}#how .pic b{position:absolute;translate:-50% -50%}
 #how ol{list-style:none;margin:0;padding:0;counter-reset:n}#how li{counter-increment:n;display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;padding:11px 3px;line-height:1.6}#how li::before{content:counter(n)}#how li strong{display:block;font-size:19px}
+#modeT{margin-top:clamp(28px,4vw,48px)}#modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.5vw,36px);margin:16px 0 0}#modes div{border-top:6px solid var(--k);padding-top:12px}#modes dt{font-weight:900;font-size:20px;margin-bottom:4px}#modes dd{margin:0;line-height:1.6}
+@media (max-width:760px){#modes{grid-template-columns:minmax(0,1fr)}}
 #rest{margin-top:clamp(28px,4vw,48px);padding:16px 20px;background:var(--k);color:#fff;line-height:1.7}
 @media (max-width:760px){#how .duo{grid-template-columns:minmax(0,1fr)}#how .pic b{width:26px;height:26px;font-size:15px}}
 #why{background:var(--y);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(28px,6vw,96px);align-items:end}
@@ -113,9 +115,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <section id="how" class="band">
   <h2>怎麼玩</h2>
   <div class="duo">
-    <div><h3>手上的按鍵</h3><div class="pic"><img src="img/ctrl.webp" alt="自製手把，標出兩顆按鈕和搖桿的位置" loading="lazy"><b aria-hidden="true" style="left:17%;top:41%">1</b><b aria-hidden="true" style="left:37%;top:43%">2</b><b aria-hidden="true" style="left:56%;top:68%">3</b></div><ol><li><div><strong>按鈕一：切換</strong>按一下換一個功能：手電筒、掌心砲、雙手光束。</div></li><li><div><strong>按鈕二：使用</strong>使用現在選到的功能。掌心砲要按住蓄力，放開發射。</div></li><li><div><strong>搖桿：走路</strong>往前後左右推，角色就跟著走。想看別的方向，直接轉頭。</div></li></ol></div>
-    <div><h3>眼前的畫面</h3><div class="pic scr"><img src="img/hud.webp" alt="遊戲畫面，標出任務提示、羅盤、生命值和能量的位置" loading="lazy"><b aria-hidden="true" style="left:9%;top:22%">1</b><b aria-hidden="true" style="left:79%;top:35%">2</b><b aria-hidden="true" style="left:30%;top:59%">3</b><b aria-hidden="true" style="left:68%;top:68%">4</b></div><ol><li><div><strong>任務提示</strong>不知道要做什麼，就看這裡。</div></li><li><div><strong>羅盤</strong>顯示你正面對的方向。</div></li><li><div><strong>HP 生命值</strong>被攻擊會減少。擊落綠色血條的無人機，可以拿到補血的球。</div></li><li><div><strong>能量</strong>每個功能都會用到，別一次用完。</div></li></ol></div>
+    <div><h3>手上的按鍵</h3><div class="pic"><img src="img/ctrl.webp" alt="自製手把，標出兩顆按鈕和搖桿的位置" loading="lazy"><b aria-hidden="true" style="left:17%;top:41%">1</b><b aria-hidden="true" style="left:37%;top:43%">2</b><b aria-hidden="true" style="left:56%;top:68%">3</b></div><ol><li><div><strong>按鈕一：切換</strong>按一下換一個功能，共有三個，輪流切換。</div></li><li><div><strong>按鈕二：使用</strong>使用現在選到的功能。撿武器、放爆破物這些互動也按它。</div></li><li><div><strong>搖桿：走路</strong>往前後左右推，角色就跟著走。想看別的方向，直接轉頭。</div></li></ol></div>
+    <div><h3>眼前的畫面</h3><div class="pic scr"><img src="img/hud.webp" alt="遊戲畫面，標出任務提示、羅盤、生命值和能量的位置" loading="lazy"><b aria-hidden="true" style="left:9%;top:22%">1</b><b aria-hidden="true" style="left:79%;top:35%">2</b><b aria-hidden="true" style="left:30%;top:59%">3</b><b aria-hidden="true" style="left:68%;top:68%">4</b></div><ol><li><div><strong>任務提示</strong>不知道要做什麼，就看這裡。</div></li><li><div><strong>羅盤</strong>顯示你正面對的方向。</div></li><li><div><strong>HP 生命值</strong>被攻擊會減少。擊落綠色血條的無人機，可以拿到補血的球。</div></li><li><div><strong>能量</strong>手電筒、掌心砲和雙手砲都會用到，別一次用完。</div></li></ol></div>
   </div>
+  <h3 id="modeT">三個功能</h3>
+  <dl id="modes"><div><dt>手電筒／掌心砲</dt><dd>短按按鈕二，開關手電筒。</dd><dd>長按蓄力，放開就發射掌心砲。</dd></div><div><dt>雙手砲</dt><dd>按按鈕二，兩隻手一起發射。</dd></div><div><dt>終端機</dt><dd>按按鈕二，顯示資訊。</dd></div></dl>
   <p id="rest">玩的時候先站穩或坐好。覺得頭暈就閉上眼睛，拿下頭盔休息。</p>
 </section>
 
@@ -152,12 +156,13 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 @keyframes run{0%{stroke-dashoffset:90;opacity:1}90%{opacity:1}100%{stroke-dashoffset:-1500;opacity:0}}
 .hot{position:absolute;width:15%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:4px solid var(--c)!important;touch-action:none!important}
 .hot:hover,.hot.dn{background:#12a5d166}
+#b1,#b2{width:10.4%;border-width:3px!important}#b1::after,#b2::after{content:"";position:absolute}#b1::after{inset:-90% 0 -70% -150%}#b2::after{inset:-130% -130% 0 0}
 #demoStick{left:42.7%;top:73.5%;width:23%}
 #demoStick i{width:46%;height:46%;margin:-23%}
 #esp{position:absolute;left:72%;top:33.5%;translate:-50% -50%;width:34%;aspect-ratio:1.5;border:4px solid var(--m);opacity:0}
 #esp.on{opacity:1}
 #scr{background:var(--k);border:8px solid #2c2d33;border-radius:18px;aspect-ratio:9/16;position:relative;overflow:hidden}
-#tool{position:absolute;left:0;right:0;top:0;padding:6px 2px;background:var(--y);color:var(--k);text-align:center;font-size:15px;line-height:1.4}#scr svg{width:100%;height:100%;display:block}
+#term{position:absolute;left:8%;right:8%;top:24%;padding:8px 6px;background:#0b3b2a;border:2px solid #5fe07a;color:#c9ffd6;font-size:12px;line-height:1.5;display:none}#term.on{display:block}#term>*{display:block}#b2{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#tool{position:absolute;left:0;right:0;top:0;padding:6px 2px;background:var(--y);color:var(--k);text-align:center;font-size:14px;line-height:1.4}#scr svg{width:100%;height:100%;display:block}
 #bt{position:absolute;right:31%;top:4%;width:15%;color:var(--c)}
 #bt path{fill:none;stroke:currentColor;stroke-width:7;stroke-linecap:round;opacity:.2}
 #bt.on path{animation:bt .5s}#bt path:nth-child(2){animation-delay:.08s!important}#bt path:nth-child(3){animation-delay:.16s!important}
@@ -169,9 +174,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="see"><div id="pad"><div id="board"><img src="img/ctrl.webp" alt="裝在黑色底板上的自製手把，有兩顆按鈕、搖桿和 ESP32 開發板" loading="lazy">
       <svg viewBox="0 0 1357 1341" aria-hidden="true"><path id="w1" d="M350 590C380 470 400 390 470 390 600 390 760 430 870 420"/><path id="w2" d="M470 640C440 540 430 480 520 400 640 300 900 240 1090 270 1230 300 1180 390 1000 395L870 430"/><path id="w3" d="M620 950C780 860 800 740 760 690 600 620 480 470 500 290 560 230 740 230 810 410"/></svg>
       <div id="esp"></div><button class="hot" id="b1" style="left:25.4%;top:47%" aria-label="按鈕一：切換功能"></button><button class="hot" id="b2" style="left:34%;top:52%" aria-label="按鈕二：使用功能"></button><button class="hot" id="demoStick" aria-label="搖桿：拖曳移動角色"><i></i></button></div>
-      <div id="scr"><b id="tool">手電筒</b><svg viewBox="0 0 90 160"><path d="M0 0H90V160H0Z" fill="#17181c"/><path d="M62 0H90V160H62Z" fill="#26272d"/><path d="M70 0V160M82 0V160" stroke="#55565e" stroke-width="2"/><path d="M59 0H62V160H59Z" fill="#ffe100"/><g fill="#55565e"><path d="M14 30h9v9h-9zM40 30h9v9h-9zM14 74h9v9h-9zM40 74h9v9h-9zM14 118h9v9h-9zM40 118h9v9h-9z"/></g><g id="me"><path id="cone" d="M0 0L-16-38A42 42 0 0 1 16-38Z" fill="#ffe100" opacity=".45"/><path id="beam" d="M0-4V-120" stroke="#e23bf0" stroke-width="7" stroke-linecap="round" opacity="0"/><circle id="shot" r="5" fill="#e23bf0" opacity="0"/><circle r="5" fill="#12a5d1" stroke="#fff" stroke-width="1.5"/></g></svg></div>
+      <div id="scr"><b id="tool">手電筒／掌心砲</b><div id="term"><b>終端機</b><span>已連線</span><span>示意畫面</span></div><svg viewBox="0 0 90 160"><path d="M0 0H90V160H0Z" fill="#17181c"/><path d="M62 0H90V160H62Z" fill="#26272d"/><path d="M70 0V160M82 0V160" stroke="#55565e" stroke-width="2"/><path d="M59 0H62V160H59Z" fill="#ffe100"/><g fill="#55565e"><path d="M14 30h9v9h-9zM40 30h9v9h-9zM14 74h9v9h-9zM40 74h9v9h-9zM14 118h9v9h-9zM40 118h9v9h-9z"/></g><g id="me"><path id="cone" d="M0 0L-16-38A42 42 0 0 1 16-38Z" fill="#ffe100" opacity=".45"/><path id="beam" d="M0-4V-120" stroke="#e23bf0" stroke-width="7" stroke-linecap="round" opacity="0"/><circle id="shot" r="5" fill="#e23bf0" opacity="0"/><circle r="5" fill="#12a5d1" stroke="#fff" stroke-width="1.5"/></g></svg></div>
       <svg id="bt" viewBox="0 0 60 60" aria-hidden="true"><path d="M14 40A12 12 0 0 1 14 20" transform="matrix(-1 0 0 1 32 0)"/><path d="M14 48A22 22 0 0 1 14 12" transform="matrix(-1 0 0 1 42 0)"/><path d="M14 56A32 32 0 0 1 14 4" transform="matrix(-1 0 0 1 54 0)"/></svg>
-    </div><p id="padT" aria-live="polite">按鈕一換功能，按鈕二使用，搖桿可以拖</p></div>
+    </div><p id="padT" aria-live="polite">按鈕一換功能，按鈕二可以短按或長按，搖桿可以拖</p></div>
   </article>
 
 <style>
@@ -321,6 +326,6 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 <script src="lib/three.min.js"></script>
 <script src="game.js?v=5"></script>
-<script src="main.js?v=7"></script>
+<script src="main.js?v=8"></script>
 </body>
 </html>
